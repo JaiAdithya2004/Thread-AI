@@ -4,6 +4,10 @@ python-dotenv>=1.0
 requests>=2.31
 psycopg2-binary>=2.9
 PyJWT>=2.8
+# Required: PyJWT cannot verify RS256 (Clerk tokens) without it, so every sign-in
+# was rejected with "module 'jwt.algorithms' has no attribute 'RSAAlgorithm'".
+# Also used to encrypt customers' own LLM keys at rest.
+cryptography>=42.0
 slack_sdk>=3.27
 httpx>=0.27
 litellm>=1.40
