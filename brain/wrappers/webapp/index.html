@@ -541,9 +541,9 @@ details.answer-sources{border-top:none}
         <p>Ask anything about your company</p>
         <small>The brain searches its memory and shows you the source of each answer — including when facts were updated or overruled.</small>
         <div class="example-qs">
-          <button class="example-q" data-q="Why did we drop Redis?">Why did we drop Redis?</button>
-          <button class="example-q" data-q="When does the refunds feature ship?">When does the refunds feature ship?</button>
-          <button class="example-q" data-q="What is our brand voice?">What is our brand voice?</button>
+          <button class="example-q" data-q="What decisions were made recently?">What decisions were made recently?</button>
+          <button class="example-q" data-q="What is still waiting on someone?">What is still waiting on someone?</button>
+          <button class="example-q" data-q="What changed this week?">What changed this week?</button>
         </div>
       </div>
     </div>
@@ -1181,6 +1181,16 @@ const api = {
     let r = await _once(false);
     if (r.status === 401) r = await _once(true);
     if (r.status === 401) {
+      // A fresh token was just minted and still refused. If Clerk still holds a
+      // live session, the user is signed in and the fault is on the server, so
+      // say so (with the server's reason) instead of throwing them to sign-in,
+      // which only loops. Without a Clerk session the sign-in screen is correct.
+      let detail = '';
+      try { const j = await r.json(); detail = j.error || j.detail || ''; } catch (e) {}
+      if (_clerk?.session && _authToken !== 'dev-bypass') {
+        throw new Error('You are signed in, but the server could not verify your session' +
+                        (detail ? ' (' + detail + ')' : '') + '. Please try again shortly.');
+      }
       showAuthScreen();
       throw new Error('Session expired — please sign in again');
     }
@@ -1824,9 +1834,9 @@ async function newConversation(){
     <p>Ask anything about your company</p>
     <small>The brain searches its memory and shows you the source of each answer.</small>
     <div class="example-qs">
-      <button class="example-q" data-q="Why did we drop Redis?">Why did we drop Redis?</button>
-      <button class="example-q" data-q="When does the refunds feature ship?">When does the refunds feature ship?</button>
-      <button class="example-q" data-q="What is our brand voice?">What is our brand voice?</button>
+      <button class="example-q" data-q="What decisions were made recently?">What decisions were made recently?</button>
+      <button class="example-q" data-q="What is still waiting on someone?">What is still waiting on someone?</button>
+      <button class="example-q" data-q="What changed this week?">What changed this week?</button>
     </div>
   </div>`;
   document.querySelectorAll('.example-q').forEach(b=>b.addEventListener('click',()=>sendQuery(b.dataset.q)));
