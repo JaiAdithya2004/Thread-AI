@@ -1129,23 +1129,48 @@ function _showVerifyStep(signUpAttempt) {
     </div>
     <div class="auth-err" id="verifyErr"></div>
     <button class="auth-submit" onclick="doVerify()">Verify email</button>
+    <div style="text-align:center;margin-top:12px"><a href="#" onclick="location.reload();return false" style="font-size:13px;color:var(--text-muted,#6b7280)">Back to sign in</a></div>
   `;
   window._pendingSignUp = signUpAttempt;
+}
+
+async function _finishSignUp(attempt) {
+  await _clerk.setActive({ session: attempt.createdSessionId });
+  _authToken = await _clerk.session.getToken();
+  // Create the account + workspace rows (idempotent), as every other sign-in path does.
+  await fetch('/api/auth/sso-provision', {
+    method: 'POST',
+    headers: {'Authorization': 'Bearer ' + _authToken},
+  }).catch(() => {});
+  showApp({ email: _clerk.user?.primaryEmailAddress?.emailAddress || '', user_metadata: { role: 'owner' } });
+  await loadApp();
 }
 
 async function doVerify() {
   const code = document.getElementById('verifyCode').value.trim();
   const err  = document.getElementById('verifyErr');
+  err.textContent = '';
   try {
     const result = await window._pendingSignUp.attemptEmailAddressVerification({ code });
     if (result.status === 'complete') {
-      await _clerk.setActive({ session: result.createdSessionId });
-      _authToken = await _clerk.session.getToken();
-      showApp({ email: _clerk.user?.primaryEmailAddress?.emailAddress || '', user_metadata: { role: 'owner' } });
-      await loadApp();
+      await _finishSignUp(result);
+      return;
     }
+    // Anything else used to do nothing at all. Say what Clerk still wants.
+    const missing = (result.missingFields || []).concat(result.unverifiedFields || []);
+    err.textContent = 'Sign-up is not finished (' + result.status + ')' +
+      (missing.length ? ': still needed ' + missing.join(', ') : '') + '.';
   } catch(e) {
-    err.textContent = e.errors?.[0]?.message || 'Invalid code';
+    const msg = e.errors?.[0]?.message || e.message || 'Invalid code';
+    // The code was already accepted on an earlier click or attempt. If that
+    // sign-up is complete, just finish signing in instead of dead-ending.
+    const current = _clerk.client?.signUp;
+    if (/already verified/i.test(msg) && current?.status === 'complete') {
+      try { await _finishSignUp(current); return; } catch (e2) {}
+    }
+    err.textContent = /already verified/i.test(msg)
+      ? 'This email is already verified, so an account exists. Go back and use Sign in with the password you chose.'
+      : msg;
   }
 }
 
