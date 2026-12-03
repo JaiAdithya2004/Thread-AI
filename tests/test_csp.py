@@ -39,3 +39,15 @@ def test_policy_is_still_restrictive(monkeypatch):
 def test_policy_without_a_clerk_key_still_builds(monkeypatch):
     monkeypatch.delenv("CLERK_PUBLISHABLE_KEY", raising=False)
     assert "script-src" in api._content_security_policy()
+
+
+def test_clerk_script_tag_carries_the_publishable_key(monkeypatch):
+    """Clerk reads its key when the script runs; injecting it later is too late."""
+    from fastapi.testclient import TestClient
+    pk = "pk_test_" + base64.b64encode(b"example-app-1.clerk.accounts.dev$").decode().rstrip("=")
+    monkeypatch.setenv("CLERK_PUBLISHABLE_KEY", pk)
+    html = TestClient(api.app).get("/app").text
+    tag = html[html.index("<script data-clerk-publishable-key"):]
+    tag = tag[: tag.index(">")]
+    assert pk in tag and "clerk.browser.js" in tag
+    assert "@5/" not in tag   # pinned, not floating

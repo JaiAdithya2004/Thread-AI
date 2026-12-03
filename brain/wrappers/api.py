@@ -552,6 +552,10 @@ def landing():
     return HTMLResponse(p.read_text(encoding="utf-8"))
 
 
+# Pinned (not "@5"): a floating major version can change behaviour without a deploy.
+_CLERK_JS_URL = "https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5.128.3/dist/clerk.browser.js"
+
+
 @app.get("/app", response_class=HTMLResponse)
 def index():
     p = Path(__file__).parent / "webapp" / "index.html"
@@ -565,6 +569,19 @@ def index():
 window.__CLERK_PUBLISHABLE_KEY__ = {json.dumps(clerk_pk)};
 </script>"""
     html = html.replace("</head>", injection + "\n</head>", 1)
+    # Clerk's browser bundle reads its publishable key the moment it runs, from
+    # this attribute (or window.__clerk_publishable_key). The injection above lands
+    # after the script, too late: Clerk was constructed with an empty key and
+    # window.Clerk never existed, so sign-in could not start. Put the key on the
+    # script tag itself.
+    if clerk_pk:
+        import html as _html
+        html = html.replace(
+            '<script src="' + _CLERK_JS_URL + '"',
+            '<script data-clerk-publishable-key="' + _html.escape(clerk_pk, quote=True)
+            + '" src="' + _CLERK_JS_URL + '"',
+            1,
+        )
     return HTMLResponse(html)
 
 
