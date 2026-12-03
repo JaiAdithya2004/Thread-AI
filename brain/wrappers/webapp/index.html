@@ -995,7 +995,7 @@ function bypassAuth() {
 async function doSSO(provider) {
   if (!_clerk) { toast('Clerk not configured','err'); return; }
   try {
-    await _clerk.signIn.authenticateWithRedirect({
+    await _clerk.client.signIn.authenticateWithRedirect({
       strategy: provider === 'google' ? 'oauth_google' : 'oauth_microsoft',
       redirectUrl: window.location.href,
       redirectUrlComplete: window.location.href,
@@ -1039,7 +1039,8 @@ async function doAuth() {
   }
   // The form can be submitted before Clerk has finished starting; wait for it.
   try { if (_clerkLoad) await _clerkLoad; } catch (e) {}
-  if (!_clerk.signIn || !_clerk.signUp) {
+  // In clerk-js v5 the sign-in/sign-up resources live on `client`, not on Clerk.
+  if (!_clerk.client?.signIn || !_clerk.client?.signUp) {
     err.style.color = 'var(--error)';
     err.textContent = 'Sign-in is still starting or failed to start. Wait a moment and try again, or refresh the page.';
     return;
@@ -1056,7 +1057,7 @@ async function doAuth() {
     if (!email || !password) { err.textContent = 'Email and password required'; return; }
     btn.disabled = true; btn.textContent = '…';
     try {
-      const result = await _clerk.signIn.create({ identifier: email, password });
+      const result = await _clerk.client.signIn.create({ identifier: email, password });
       if (result.status === 'complete') {
         await _clerk.setActive({ session: result.createdSessionId });
         _authToken = await _clerk.session.getToken();
@@ -1090,7 +1091,7 @@ async function doAuth() {
     btn.disabled = true; btn.textContent = '…';
     try {
       // 1. Create Clerk account
-      const result = await _clerk.signUp.create({ emailAddress: email, password, firstName: name });
+      const result = await _clerk.client.signUp.create({ emailAddress: email, password, firstName: name });
       if (result.status === 'missing_requirements') {
         // Email verification needed
         await result.prepareEmailAddressVerification({ strategy: 'email_code' });

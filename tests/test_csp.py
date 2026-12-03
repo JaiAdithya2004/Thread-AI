@@ -51,3 +51,13 @@ def test_clerk_script_tag_carries_the_publishable_key(monkeypatch):
     tag = tag[: tag.index(">")]
     assert pk in tag and "clerk.browser.js" in tag
     assert "@5/" not in tag   # pinned, not floating
+
+
+def test_page_uses_clerk_v5_client_resources():
+    """In clerk-js v5 signIn/signUp live on Clerk.client; Clerk.signIn is undefined,
+    which made every email sign-in fail before reaching Clerk."""
+    from pathlib import Path
+    page = (Path(api.__file__).parent / "webapp" / "index.html").read_text(encoding="utf-8")
+    assert "_clerk.signIn" not in page and "_clerk.signUp" not in page
+    assert "_clerk.client.signIn.create" in page
+    assert "_clerk.client.signUp.create" in page
