@@ -1015,8 +1015,15 @@ function setAuthTab(tab) {
 }
 
 async function doAuth() {
-  if (!_clerk) { bypassAuth(); return; }
   const err  = document.getElementById('authErr');
+  if (!_clerk) {
+    // Clerk did not start (script blocked, offline, or still loading). Never fall
+    // back to the dev shortcut here: on a real server it signs the user into an
+    // app whose every request is then rejected.
+    err.style.color = 'var(--error)';
+    err.textContent = 'Sign-in could not load. Check your connection or ad-blocker, then refresh the page.';
+    return;
+  }
   const btn  = document.getElementById('authSubmit');
   const mode = document.getElementById('tabSignIn').classList.contains('active') ? 'signin' : 'signup';
 

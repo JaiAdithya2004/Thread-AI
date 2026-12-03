@@ -142,6 +142,46 @@ class TraceMiddleware(BaseHTTPMiddleware):
 app.add_middleware(TraceMiddleware)
 
 # ── Security headers middleware ───────────────────────────────────────────────
+def _clerk_frontend_host() -> str:
+    """The Clerk frontend-API host encoded in the publishable key, or ''."""
+    import base64
+    try:
+        from brain.auth import _env as _clean_env
+        pk = _clean_env("CLERK_PUBLISHABLE_KEY")
+        b64 = pk.split("_", 2)[-1].rstrip("$")
+        b64 += "=" * (-len(b64) % 4)
+        return base64.b64decode(b64).decode("utf-8").rstrip("$")
+    except Exception:
+        return ""
+
+
+def _content_security_policy() -> str:
+    """CSP for the single-page app.
+
+    The page loads Clerk's script from jsDelivr and Clerk then talks to its own
+    frontend API (and, for bot checks, Cloudflare Turnstile). A policy that allows
+    only 'self' blocks all of that: Clerk never starts, the sign-in form falls back
+    to the dev shortcut, and every request is sent with a token the server rejects.
+    Inline scripts/styles are still required by the page itself.
+    """
+    host = _clerk_frontend_host()
+    clerk = ["https://*.clerk.accounts.dev", "https://*.clerk.com", "https://clerk-telemetry.com"]
+    if host:
+        clerk.append(f"https://{host}")
+    c = " ".join(clerk)
+    return (
+        "default-src 'self'; "
+        f"script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net {c} https://challenges.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "img-src 'self' data: https:; "
+        f"connect-src 'self' {c}; "
+        "frame-src https://challenges.cloudflare.com; "
+        "worker-src 'self' blob:; "
+        "frame-ancestors 'none';"
+    )
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         resp: Response = await call_next(request)
@@ -150,16 +190,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         resp.headers["X-XSS-Protection"]         = "1; mode=block"
         resp.headers["Referrer-Policy"]           = "strict-origin-when-cross-origin"
         resp.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
-        # Permissive CSP for the SPA (inline scripts/styles required)
-        resp.headers["Content-Security-Policy"]  = (
-            "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline'; "
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            "font-src 'self' https://fonts.gstatic.com data:; "
-            "img-src 'self' data: https:; "
-            "connect-src 'self'; "
-            "frame-ancestors 'none';"
-        )
+        resp.headers["Content-Security-Policy"] = _content_security_policy()
         return resp
 
 app.add_middleware(SecurityHeadersMiddleware)
