@@ -881,6 +881,7 @@ function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&l
 // ── auth (Clerk) ──────────────────────────────────────────────────────────────
 let _clerk    = null;
 let _authToken = null;   // Bearer token sent with every API request
+let _clerkLoad = null;   // promise for Clerk's load(); sign-in waits on it
 
 async function initAuth() {
   // Drop any demo session left in this tab by an older version of the page.
@@ -924,7 +925,19 @@ async function initAuth() {
 
   // Init Clerk
   _clerk = window.Clerk;
-  await _clerk.load({ publishableKey: pk });
+  // Keep the promise so the sign-in button can wait for it, and keep the reason
+  // if it fails: an unfinished load leaves signIn/signUp undefined, which used to
+  // surface as "Cannot read properties of undefined (reading 'create')".
+  _clerkLoad = _clerk.load({ publishableKey: pk });
+  try {
+    await _clerkLoad;
+  } catch (e) {
+    console.error('Clerk failed to load:', e);
+    showAuthScreen();
+    document.getElementById('authErr').textContent =
+      'Sign-in service failed to start: ' + (e?.message || e) + '. Refresh the page; if it persists, check ad-blockers.';
+    return false;
+  }
 
   // Check existing session
   if (_clerk.session) {
@@ -1022,6 +1035,13 @@ async function doAuth() {
     // app whose every request is then rejected.
     err.style.color = 'var(--error)';
     err.textContent = 'Sign-in could not load. Check your connection or ad-blocker, then refresh the page.';
+    return;
+  }
+  // The form can be submitted before Clerk has finished starting; wait for it.
+  try { if (_clerkLoad) await _clerkLoad; } catch (e) {}
+  if (!_clerk.signIn || !_clerk.signUp) {
+    err.style.color = 'var(--error)';
+    err.textContent = 'Sign-in is still starting or failed to start. Wait a moment and try again, or refresh the page.';
     return;
   }
   const btn  = document.getElementById('authSubmit');
