@@ -1146,12 +1146,33 @@ async function _finishSignUp(attempt) {
   await loadApp();
 }
 
+// The Clerk app may require a username, which the form does not ask for. Derive
+// one from the email (letters, digits, underscore; 4-64 chars) and retry on a clash.
+async function _supplyUsername(attempt, email) {
+  const base = ((email || '').split('@')[0] || 'user').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) || 'user';
+  let last = attempt;
+  for (let i = 0; i < 4; i++) {
+    const suffix = String(Math.floor(Math.random() * 9000) + 1000);
+    try {
+      last = await attempt.update({ username: (base + '_' + suffix).slice(0, 32) });
+      return last;
+    } catch (e) {
+      const msg = e.errors?.[0]?.message || '';
+      if (!/taken|exists|already/i.test(msg)) throw e;
+    }
+  }
+  return last;
+}
+
 async function doVerify() {
   const code = document.getElementById('verifyCode').value.trim();
   const err  = document.getElementById('verifyErr');
   err.textContent = '';
   try {
-    const result = await window._pendingSignUp.attemptEmailAddressVerification({ code });
+    let result = await window._pendingSignUp.attemptEmailAddressVerification({ code });
+    if (result.status !== 'complete' && (result.missingFields || []).includes('username')) {
+      result = await _supplyUsername(result, document.getElementById('signupEmail')?.value || _clerk.client?.signUp?.emailAddress);
+    }
     if (result.status === 'complete') {
       await _finishSignUp(result);
       return;
@@ -1164,9 +1185,15 @@ async function doVerify() {
     const msg = e.errors?.[0]?.message || e.message || 'Invalid code';
     // The code was already accepted on an earlier click or attempt. If that
     // sign-up is complete, just finish signing in instead of dead-ending.
-    const current = _clerk.client?.signUp;
-    if (/already verified/i.test(msg) && current?.status === 'complete') {
-      try { await _finishSignUp(current); return; } catch (e2) {}
+    let current = _clerk.client?.signUp;
+    if (/already verified/i.test(msg) && current) {
+      try {
+        // Verified earlier but left waiting on a username: supply it now.
+        if (current.status !== 'complete' && (current.missingFields || []).includes('username')) {
+          current = await _supplyUsername(current, current.emailAddress);
+        }
+        if (current.status === 'complete') { await _finishSignUp(current); return; }
+      } catch (e2) {}
     }
     err.textContent = /already verified/i.test(msg)
       ? 'This email is already verified, so an account exists. Go back and use Sign in with the password you chose.'

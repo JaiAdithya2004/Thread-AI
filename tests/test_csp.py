@@ -61,3 +61,9 @@ def test_page_uses_clerk_v5_client_resources():
     assert "_clerk.signIn" not in page and "_clerk.signUp" not in page
     assert "_clerk.client.signIn.create" in page
     assert "_clerk.client.signUp.create" in page
+
+
+def test_signup_supplies_a_username_when_clerk_requires_one():
+    from pathlib import Path
+    page = (Path(api.__file__).parent / "webapp" / "index.html").read_text(encoding="utf-8")
+    assert "_supplyUsername" in page and "includes('username')" in page
