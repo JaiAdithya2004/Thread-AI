@@ -1706,7 +1706,11 @@ async function _connectApp(slug, name, btn) {
       toast(`Could not get a login URL for ${name}`, 'err');
     }
   } catch(e) {
-    toast(`${name} — not yet configured. Ask your admin to set up credentials.`, 'warn');
+    // Any failure used to read "not yet configured", which hid real faults (a
+    // server error, an expired session). Show what actually went wrong.
+    let why = String(e && e.message || e);
+    try { const j = JSON.parse(why); why = j.error || j.detail || why; } catch (_) {}
+    toast(`Could not connect ${name}: ${why.slice(0, 160)}`, 'err');
   }
   btn.textContent = orig; btn.disabled = false;
 }

@@ -136,8 +136,21 @@ def _ensure_auth_config(app_slug: str) -> str:
     # Check if one already exists
     data = _get("/auth_configs", params={"toolkit_slug": app_slug})
     items = data.get("items") or []
-    if items:
-        return items[0]["auth_config"]["id"]
+
+    def _id(it):
+        # The list endpoint returns each config flat (`id`); creation wraps it in
+        # `auth_config`. Reading the wrapped form here crashed with KeyError for
+        # every app that already had a config, i.e. every app after its first use.
+        return it.get("id") or (it.get("auth_config") or {}).get("id")
+
+    # Prefer an enabled, Composio-managed config; fall back to any that has an id.
+    usable = [i for i in items if _id(i)]
+    usable.sort(key=lambda i: (
+        not i.get("is_composio_managed", False),
+        (i.get("status") or "ENABLED") != "ENABLED",
+    ))
+    if usable:
+        return _id(usable[0])
     # Create a new managed auth config
     body = {
         "toolkit": {"slug": app_slug},
