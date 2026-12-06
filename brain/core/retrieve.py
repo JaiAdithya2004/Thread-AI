@@ -132,6 +132,19 @@ def _fts(conn, query, n=30, include_invalid=False, workspace_id=None):
                          workspace_id=workspace_id)
 
 
+def _fts_episodes(conn, query, n=30, include_invalid=False, workspace_id=None):
+    try:
+        return db.search_episode_facts(conn, query, n, include_invalid=include_invalid,
+                                       workspace_id=workspace_id)
+    except Exception as exc:   # an older database without the helper must still answer
+        print(f"[retrieve] source-text search failed: {exc}", file=sys.stderr)
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return []
+
+
 def _rrf(*lists, k=60):
     s = {}
     for lst in lists:
@@ -186,6 +199,8 @@ _HISTORY_TERMS = (
     "over time", "history of", "has changed", "have changed", "had changed", "changed over",
     "used to", "previously", "formerly", "originally", "timeline", "how has", "how have",
     "have owned", "has owned", "have been", "has been built", "evolved",
+    "original", "before it changed", "before the change", "before it was",
+    "prior to the change", "was rescheduled", "was changed",
 )
 
 
@@ -200,7 +215,35 @@ def _wants_recency(query: str) -> bool:
     return any(term in q for term in _RECENCY_TERMS)
 
 
-def _merge_recent(conn, ws: str, fused: list, limit: int = RECENCY_CANDIDATES) -> list:
+# Words that say WHAT KIND of thing is wanted or WHEN, not what it is about. Left in
+# the topic filter, "emails" matches nearly every email and the filter does nothing.
+_NOT_TOPIC = {
+    "latest", "recent", "recently", "newest", "last", "today", "yesterday", "week",
+    "month", "new", "now", "far", "email", "emails", "mail", "mails", "message",
+    "messages", "thread", "threads", "update", "updates", "show", "list", "give",
+    "tell", "see", "get", "find", "any", "all", "everything", "anything",
+    # plain stopwords
+    "what", "are", "about", "the", "and", "for", "from", "with", "have", "has",
+    "was", "were", "did", "does", "how", "who", "when", "which", "where", "that",
+    "this", "your", "mine", "been", "can", "you", "regarding", "related", "there",
+}
+
+
+def _topic_tsquery(query: str) -> str:
+    """AND-query of the subject words only ('kasparro'), or '' when there are none.
+    AND, not OR: for a "latest about X" question every returned fact must be about X."""
+    import re as _re
+    seen, terms = set(), []
+    for tok in _re.findall(r"[a-z0-9]{3,}", (query or "").lower()):
+        if tok not in _NOT_TOPIC and tok not in seen:
+            seen.add(tok)
+            terms.append(tok)
+    return " & ".join(terms[:3])
+
+
+def _merge_recent(conn, ws: str, fused: list, limit: int = RECENCY_CANDIDATES,
+                  query: str = None, recent_out: list = None,
+                  topical_out: list = None) -> list:
     """Add the workspace's newest fact ids to the candidate list.
 
     Similarity search decides what is *about* the query; it cannot know what is
@@ -210,16 +253,28 @@ def _merge_recent(conn, ws: str, fused: list, limit: int = RECENCY_CANDIDATES) -
     """
     try:
         cur = conn.cursor()
-        cur.execute(
-            """SELECT f.id FROM facts f
-                 LEFT JOIN episodes e ON e.id = f.episode_id
-                WHERE f.workspace_id = %s AND f.invalidated_at IS NULL
-                ORDER BY COALESCE(e.occurred_at, f.introduced_at) DESC
-                LIMIT %s""",
-            (ws, limit),
-        )
-        recent = [r["id"] for r in cur.fetchall()]
+        sql = """SELECT f.id FROM facts f
+                   LEFT JOIN episodes e ON e.id = f.episode_id
+                  WHERE f.workspace_id = %s AND f.invalidated_at IS NULL {topic}
+                  ORDER BY COALESCE(e.occurred_at, f.introduced_at) DESC
+                  LIMIT %s"""
+        recent = []
+        # Newest facts ABOUT the query's subject. Taking the newest of everything
+        # let unrelated new facts crowd out "latest emails about Kasparro".
+        tsq = _topic_tsquery(query)
+        if tsq:
+            cur.execute(sql.format(topic="AND (f.fts_vec @@ to_tsquery('english', %s) OR "
+                                         + db._EP_TSV + " @@ to_tsquery('english', %s))"),
+                        (ws, tsq, tsq, limit))
+            recent = [r["id"] for r in cur.fetchall()]
+            if recent and topical_out is not None:
+                topical_out.append(True)
+        if not recent:
+            cur.execute(sql.format(topic=""), (ws, limit))
+            recent = [r["id"] for r in cur.fetchall()]
         cur.close()
+        if recent_out is not None:
+            recent_out.extend(recent)
     except Exception as exc:
         print(f"[retrieve] recent-candidate fetch failed: {exc}", file=sys.stderr)
         return fused
@@ -483,15 +538,20 @@ def run(conn, ws, query, principals, caller, surface,
 
     vec_hits = _vec(conn, q_emb, workspace_id=ws, include_invalid=include_invalid)
     fts_hits = _fts(conn, query, include_invalid=include_invalid, workspace_id=ws)
-    fused = _rrf(vec_hits, fts_hits)
+    # Third list: facts whose source text matches. Catches words the one-line
+    # summary left out, which neither the vectors nor the summary text can find.
+    src_hits = _fts_episodes(conn, query, include_invalid=include_invalid, workspace_id=ws)
+    fused = _rrf(vec_hits, fts_hits, src_hits)
 
     # A recency question needs the newest facts to be *candidates* before they
     # can be ranked. Similarity search alone will not surface them: a fact is
     # retrieved for matching the topic, and the most recent item is often not
     # the best topical match, so it never enters the pool at all. Fetch the
     # newest rows directly and merge them in.
+    recent_ids, topical = [], []
     if _wants_recency(query):
-        fused = _merge_recent(conn, ws, fused, limit=RECENCY_CANDIDATES)
+        fused = _merge_recent(conn, ws, fused, limit=RECENCY_CANDIDATES,
+                              query=query, recent_out=recent_ids, topical_out=topical)
 
     # Hydrate every candidate in one round-trip. Fetching them individually cost
     # a network round-trip per fact — ~7s for 37 candidates against a remote
@@ -535,6 +595,13 @@ def run(conn, ws, query, principals, caller, surface,
     # facts are appended after the fused hits, so trimming first would discard
     # exactly the rows this branch exists to surface.
     if _wants_recency(query):
+        # Order by time only among facts that are about the query: the best topical
+        # hits plus the newest topical ones. Sorting every candidate by date put
+        # unrelated recent facts ahead of the subject asked about.
+        # When the question names a subject, the pool is only facts about it; the
+        # generic similarity hits would otherwise be newer and outrank them.
+        keep = set(recent_ids) if topical else set(fused[:10]) | set(recent_ids)
+        facts = [f for f in facts if f["id"] in keep] or facts
         facts.sort(key=_recency_key, reverse=True)
         # Superseded facts still rank last, as they do in the default path.
         facts = [f for f in facts if not f["invalidated_at"]] + \
