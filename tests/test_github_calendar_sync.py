@@ -164,3 +164,27 @@ def test_connector_runs_the_special_fetchers_and_records_coverage():
     assert all(e["acl"] == "u1" and e["visibility"] == "private" for e in eps)
     st = conn.stats["github"]
     assert st["exhausted"] is True and st["fetched"] == len(eps) and st["pages"] >= 3
+
+
+def test_an_aware_watermark_from_the_database_does_not_break_an_incremental_sync():
+    """since arrives timezone-aware from Postgres; comparing it with naive timestamps raised."""
+    def fake(slug, args, entity_id=None):
+        if slug.startswith("GITHUB_LIST_REPOSITORIES"):
+            return {"data": [_repo(1)]}
+        if slug == "GITHUB_LIST_PULL_REQUESTS":
+            return {"data": [dict(_issue(3, pr=True), updated_at="2026-01-01T00:00:00Z")]}
+        return {"data": []}
+    since = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
+    with mock.patch.dict("os.environ", {"COMPOSIO_API_KEY": "k"}), \
+         mock.patch.object(c, "execute_action", side_effect=fake), \
+         mock.patch.object(c, "list_connected_apps", return_value=[{"app": "github", "user_id": "u1"}]):
+        conn = c.ComposioConnector(app="github", user_id="u1")
+        eps = conn.poll(since=since)
+    assert conn.stats["github"]["errors"] == []
+    assert not any(e["external_id"].startswith("github:pr:") for e in eps)   # older than the watermark
+
+
+def test_calendar_events_get_their_own_extraction_criteria():
+    from brain.core.extract import criteria_for
+    assert "attendees" in criteria_for("composio:googlecalendar").lower()
+    assert criteria_for("composio:googlecalendar") != criteria_for("composio:slack")

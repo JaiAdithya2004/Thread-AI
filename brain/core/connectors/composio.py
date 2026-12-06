@@ -557,6 +557,12 @@ class ComposioConnector(Connector):
                 "No apps connected yet. Connect an integration from the Integrations tab."
             )
 
+        # The watermark comes from the database timezone-aware, while the timestamps
+        # compared against it are naive UTC. Mixing them raises, and a swallowed
+        # error there silently disabled the "newer than" filter. Use naive UTC.
+        if since is not None and since.tzinfo is not None:
+            since = since.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+
         acct_id = _account_id()
         total_calls = 0
         total_items = 0

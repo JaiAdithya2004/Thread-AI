@@ -313,11 +313,23 @@ _DEFAULT_MAX_TOKENS = {
 _FALLBACK_MAX_TOKENS = 2000
 
 
+class LLMUnavailable(RuntimeError):
+    """The model call failed (rate limit, outage, unreadable reply, no key).
+
+    Raised only when a caller asks for strict=True. The default behaviour returns an
+    empty result, which a caller cannot tell apart from "nothing to extract"."""
+
+
 def chat_json(system: str, user: str, model: str = None,
-              task_name: str = "extract") -> dict:
+              task_name: str = "extract", strict: bool = False) -> dict:
+    """strict=True raises LLMUnavailable on failure instead of returning an empty
+    result. Extraction needs it: an empty result was read as "no facts here" and the
+    item was marked done, so a rate-limited run silently threw its content away."""
     _check_credit_allowance()
     if not _has_key():
         print("[thread] No API key detected — set an LLM key in .env.", file=sys.stderr)
+        if strict:
+            raise LLMUnavailable("no LLM API key configured")
         return {"facts": [], "terms": []}
 
     # Resolve model + temperature from TASK_ROUTES unless caller passed model explicitly
@@ -364,10 +376,14 @@ def chat_json(system: str, user: str, model: str = None,
     except CircuitOpen as e:
         print(f"[thread] LLM circuit open — returning empty: {e}", file=sys.stderr)
         _trace_end(gen, str(e), error=True)
+        if strict:
+            raise LLMUnavailable(f"circuit open: {e}") from e
         return {"facts": [], "terms": []}
     except Exception as e:
         _trace_end(gen, e, error=True)
         print(f"[thread] LLM call failed: {e}", file=sys.stderr)
+        if strict:
+            raise LLMUnavailable(str(e)[:200]) from e
         return {"facts": [], "terms": []}
 
 

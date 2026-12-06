@@ -37,15 +37,33 @@ def state_key(user: str, source: str) -> str:
     return f"{source}:{user}"
 
 
-def extract_backlog(brain, max_rounds: int = 10) -> int:
-    """extract.run handles 20 episodes a call; drain what a first sync left."""
+def _pending(brain) -> int:
+    cur = brain.conn.cursor()
+    cur.execute("SELECT count(*) AS n FROM episodes WHERE workspace_id=%s AND extracted=0",
+                (brain.ws,))
+    n = cur.fetchone()["n"]
+    cur.close()
+    return n
+
+
+def extract_backlog(brain, max_rounds: int = 40) -> int:
+    """Drain episodes waiting for extraction. extract.run handles 20 a call.
+
+    Loops on what is still PENDING, not on facts produced: a batch of 20 holidays can
+    legitimately yield no facts while the next batch holds real meetings. Stops when
+    nothing is pending or a round made no progress (the model is failing or rate
+    limited), so a stuck backlog cannot spin forever."""
     from brain.core import extract
     total = 0
+    left = _pending(brain)
     for _ in range(max_rounds):
-        n = extract.run(brain.conn, brain.ws)
-        total += n or 0
-        if not n:
+        if not left:
             break
+        total += extract.run(brain.conn, brain.ws) or 0
+        now_left = _pending(brain)
+        if now_left >= left:
+            break
+        left = now_left
     return total
 
 

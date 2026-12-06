@@ -37,8 +37,22 @@ _CRITERIA_EMAIL = """EXTRACT (one fact per item). Every fact must name the perso
 Skip one-time security codes, login alerts, newsletters and marketing."""
 
 
+# A calendar event is a fact in itself: someone is meeting someone at a time.
+_CRITERIA_CALENDAR = """EXTRACT (one fact per event):
+- The meeting: its title, the exact date and time (with timezone), and where or how (room, video link provider)
+- Who is involved: the organiser and the attendees, named, and whether they accepted or declined
+- What it is for, when the description says
+- Recurrence or a change (moved, renamed) if the event says so
+Skip empty placeholders such as "busy" blocks with no title."""
+
+
 def criteria_for(source: str) -> str:
-    return _CRITERIA_EMAIL if (source or "").startswith("composio:gmail") else _CRITERIA_WORK
+    src = source or ""
+    if src.startswith("composio:gmail"):
+        return _CRITERIA_EMAIL
+    if src.startswith("composio:googlecalendar"):
+        return _CRITERIA_CALENDAR
+    return _CRITERIA_WORK
 
 
 PROMPT = """Source: {source}
@@ -198,6 +212,7 @@ def run(conn, ws, incremental=False, limit=20):
                               body=(ep.get("body") or "")[:6000]),
                 model=EXTRACT_MODEL,
                 task_name="extract",
+                strict=True,     # a failed call must leave the episode for retry
             )
             # An unreachable model returns empty rather than raising — the
             # circuit breaker fails fast by design. Without this check that
