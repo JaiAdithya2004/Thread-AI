@@ -1448,6 +1448,14 @@ async function _refreshConnected(){
       const cov = await api.get('/api/coverage');
       _HUB.coverage = {};
       (cov.apps || []).forEach(a => { _HUB.coverage[a.app] = a; });
+      // An app connected moments ago has no coverage row yet: sync it now instead of
+      // waiting for the next scheduled pass.
+      const fresh = Object.keys(live).filter(sl => !_HUB.coverage[sl]);
+      if (fresh.length && !_HUB._forced) {
+        _HUB._forced = true;
+        api.post('/api/sync/auto?force=true', {}).catch(()=>{});
+        setTimeout(()=>{ try{ loadIntegrationsHub(); }catch(e){} }, 90000);
+      }
     } catch(e) { _HUB.coverage = _HUB.coverage || {}; }
   }catch(e){ /* keep what we have; the next refresh will retry */ }
 }

@@ -2199,7 +2199,7 @@ def coverage(identity: Identity = Depends(require_not_guest)):
 
 
 @app.post("/api/sync/auto")
-def sync_auto(identity: Identity = Depends(require_not_guest)):
+def sync_auto(force: bool = False, identity: Identity = Depends(require_not_guest)):
     """Keep this member's connected apps current without anyone pressing Sync.
 
     The page calls this whenever it opens. A member who synced in the last few
@@ -2207,7 +2207,8 @@ def sync_auto(identity: Identity = Depends(require_not_guest)):
     so opening the page ten times costs one provider call, not ten."""
     from brain.core import autosync
     try:
-        if autosync.is_fresh(identity.workspace_id, identity.user_id):
+        # force: the page saw a connected app with nothing synced yet (just connected).
+        if not force and autosync.is_fresh(identity.workspace_id, identity.user_id):
             return {"status": "fresh"}
     except Exception as e:
         print(f"[sync/auto] freshness check failed: {e}", file=__import__("sys").stderr)
