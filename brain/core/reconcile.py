@@ -39,7 +39,10 @@ EXISTING FACTS:
 {existing}
 
 For each existing fact choose exactly one relation to the NEW fact:
-- "duplicate":   states the same thing with the same values (a rewording).
+- "duplicate":   states the same thing with the same values (a rewording). If the
+                 NEW fact adds a specific the existing one lacks (an exact date,
+                 time, name or number, e.g. "to Friday" vs "Friday 6 Nov, 3pm"),
+                 it is NOT a duplicate: choose "supersedes".
 - "supersedes":  the NEW fact is an updated value or decision about the same
                  thing, so the existing fact is now out of date
                  (e.g. a changed date, owner, vendor, or decision).

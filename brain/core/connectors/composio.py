@@ -310,7 +310,11 @@ def _normalize_result(app, action, raw_result) -> list:
             subject = email.get("subject") or "(no subject)"
             sender  = email.get("sender") or email.get("from", "unknown")
             body    = email.get("messageText") or email.get("body", "")
-            date    = email.get("timestamp") or email.get("date", now)
+            # Composio names it messageTimestamp (ISO, when the mail was sent). Falling
+            # back to "now" stamps every email with the sync time, so reconcile cannot
+            # tell which email is newer and may drop the newer fact.
+            date    = (email.get("messageTimestamp") or email.get("timestamp")
+                       or email.get("date") or now)
             msg_id  = email.get("messageId") or email.get("id", "")
             if not body or len(body) < 20:
                 continue
