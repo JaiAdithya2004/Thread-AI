@@ -90,3 +90,6 @@ evals/.embed_cache*
 
 # Raw text from real mailboxes used by the real-data benchmark: never publish
 evals/results/private/
+
+# Personal eval questions (about your own private data)
+evals/personal_questions.yaml

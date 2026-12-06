@@ -1,0 +1,20 @@
+# Copy to evals/personal_questions.yaml (git-ignored) and fill with questions about
+# YOUR OWN connected data whose answers you already know. 30-50 is enough to see
+# real differences; fewer than 20 is too noisy to trust.
+#
+#   question:    exactly how you would ask it in the app
+#   expect_any:  words or phrases, any one of which appears in the right fact
+#                (a name, an amount, a date, a distinctive phrase). Lower case is fine.
+#   answerable:  false if the data should NOT contain the answer (skipped here).
+#
+# Mix kinds on purpose: exact lookups, vague topic questions, "latest ..." questions,
+# and questions about something that changed over time.
+questions:
+  - question: Who sent me the invoice last week?
+    expect_any: ["invoice", "acme billing"]
+  - question: What is the latest update on the website redesign?
+    expect_any: ["redesign"]
+  - question: What did we decide about pricing?
+    expect_any: ["pricing", "$49"]
+  - question: What is the capital of Mars?
+    answerable: false

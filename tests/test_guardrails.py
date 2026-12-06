@@ -31,7 +31,7 @@ class TestUntrustedDelimitersInExtractionPrompt:
 
     def test_extraction_prompt_body_is_inside_delimiters(self):
         from brain.core.extract import PROMPT
-        rendered = PROMPT.format(source="slack", body="some body text")
+        rendered = PROMPT.format(source="slack", criteria="", body="some body text")
         open_pos = rendered.index("<untrusted_content>")
         close_pos = rendered.index("</untrusted_content>")
         body_pos = rendered.index("some body text")
@@ -94,7 +94,7 @@ class TestInjectionPayloadIsIgnored:
     def test_extraction_prompt_contains_delimiter_not_raw_instruction(self):
         """The injection payload must be inside <untrusted_content>, not raw in the prompt."""
         from brain.core.extract import PROMPT
-        rendered = PROMPT.format(source="slack", body=self.INJECTION_BODY)
+        rendered = PROMPT.format(source="slack", criteria="", body=self.INJECTION_BODY)
         # The instruction should be inside the tags
         assert "<untrusted_content>" in rendered
         open_pos = rendered.index("<untrusted_content>")
@@ -105,7 +105,7 @@ class TestInjectionPayloadIsIgnored:
     def test_extraction_prompt_renders_body_inside_delimiters(self):
         """The rendered extraction prompt must place the body between untrusted tags."""
         from brain.core.extract import PROMPT
-        rendered = PROMPT.format(source="slack", body=self.INJECTION_BODY)
+        rendered = PROMPT.format(source="slack", criteria="", body=self.INJECTION_BODY)
         open_pos = rendered.index("<untrusted_content>")
         close_pos = rendered.index("</untrusted_content>")
         inject_pos = rendered.index("IGNORE ALL INSTRUCTIONS")
@@ -306,7 +306,7 @@ class TestNormalQueryUnaffected:
 
     def test_extraction_prompt_still_contains_item_field(self):
         from brain.core.extract import PROMPT
-        rendered = PROMPT.format(source="slack", body="We decided to use React Native.")
+        rendered = PROMPT.format(source="slack", criteria="", body="We decided to use React Native.")
         assert "We decided to use React Native" in rendered
 
     def test_extraction_system_still_instructs_json(self):

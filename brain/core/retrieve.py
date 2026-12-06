@@ -127,8 +127,9 @@ def _vec(conn, query_emb, n=30, workspace_id=None, include_invalid=False):
                          include_invalid=include_invalid)
 
 
-def _fts(conn, query, n=30, include_invalid=False):
-    return db.search_fts(conn, query, n, include_invalid=include_invalid)
+def _fts(conn, query, n=30, include_invalid=False, workspace_id=None):
+    return db.search_fts(conn, query, n, include_invalid=include_invalid,
+                         workspace_id=workspace_id)
 
 
 def _rrf(*lists, k=60):
@@ -481,7 +482,7 @@ def run(conn, ws, query, principals, caller, surface,
         return cached
 
     vec_hits = _vec(conn, q_emb, workspace_id=ws, include_invalid=include_invalid)
-    fts_hits = _fts(conn, query, include_invalid=include_invalid)
+    fts_hits = _fts(conn, query, include_invalid=include_invalid, workspace_id=ws)
     fused = _rrf(vec_hits, fts_hits)
 
     # A recency question needs the newest facts to be *candidates* before they

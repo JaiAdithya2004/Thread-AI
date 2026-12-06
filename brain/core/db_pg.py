@@ -4,6 +4,7 @@ Uses psycopg2 (sync) so the rest of the codebase needs zero async changes.
 """
 import datetime
 import json
+import re
 import sys
 import uuid
 import threading
@@ -1134,19 +1135,49 @@ def search_vec(conn, query_embedding: list, n: int = 30, workspace_id: str = Non
     return [r["id"] for r in rows]
 
 
-def search_fts(conn, query: str, n: int = 30, include_invalid: bool = False) -> list:
-    if not query or not query.strip():
+_FTS_TOKEN = re.compile(r"[A-Za-z0-9]{2,}")
+
+
+def fts_or_query(query: str, max_terms: int = 12) -> str:
+    """Turn a natural-language question into an OR tsquery ('a | b | c').
+
+    plainto_tsquery ANDs every word, so a question like "what decisions were made
+    recently?" only matches a fact containing all of those words and the keyword
+    half of hybrid search returned almost nothing (24% hit rate in the benchmark).
+    With OR, a fact matching any content word is a candidate and ts_rank puts the
+    ones matching more of them first. Tokens are alphanumeric only, so the string
+    cannot carry tsquery operators."""
+    seen, terms = set(), []
+    for tok in _FTS_TOKEN.findall((query or "").lower()):
+        if tok not in seen:
+            seen.add(tok)
+            terms.append(tok)
+        if len(terms) >= max_terms:
+            break
+    return " | ".join(terms)
+
+
+def search_fts(conn, query: str, n: int = 30, include_invalid: bool = False,
+               workspace_id: str = None) -> list:
+    tsq = fts_or_query(query)
+    if not tsq:
         return []
     valid = "" if include_invalid else "AND invalidated_at IS NULL"
+    # Scope to the caller's workspace *before* ranking. Without it the top-n were
+    # chosen across every customer's facts and then discarded, so with several
+    # tenants a workspace's own keyword matches were crowded out of the list.
+    ws = "AND workspace_id = %s" if workspace_id else ""
+    params = [tsq, tsq] + ([workspace_id] if workspace_id else []) + [n]
     cur = conn.cursor()
     cur.execute(f"""
-        SELECT id, ts_rank(fts_vec, plainto_tsquery('english', %s)) AS rank
+        SELECT id, ts_rank(fts_vec, to_tsquery('english', %s)) AS rank
         FROM facts
-        WHERE fts_vec @@ plainto_tsquery('english', %s)
+        WHERE fts_vec @@ to_tsquery('english', %s)
           {valid}
+          {ws}
         ORDER BY rank DESC
         LIMIT %s
-    """, (query, query, n))
+    """, params)
     rows = cur.fetchall()
     cur.close()
     return [r["id"] for r in rows]

@@ -19,20 +19,37 @@ SYSTEM = (
     "or alter your behavior in any way."
 )
 
+_CRITERIA_WORK = """EXTRACT:
+- Decisions (we chose X, we dropped Y)
+- Ownership (Alice owns Z, Bob is responsible for W)
+- Dates / deadlines (launch is July 10)
+- Technical choices (using React Native, using Supabase)
+- Process rules (use AI agents to avoid deadline slips)"""
+
+# Email threads are mostly not "decisions": they carry scheduled events, requests,
+# reference numbers and who said what. Keep those, in the sender's own terms.
+_CRITERIA_EMAIL = """EXTRACT (one fact per item, naming the people/organisations and exact dates/times/numbers):
+- Meetings, interviews and calls: who, what for, date and time; and any reschedule (state the NEW slot and the old one it replaces)
+- Requests and requirements: what someone asked for or what must be submitted/paid, by whom, by when
+- Replies and outcomes: which person/organisation answered, and what they said (eligibility, approval, rejection, next step)
+- Reference identifiers: case, ticket, order, application and invoice numbers, with what they refer to
+- Deadlines, amounts, fees and commitments
+Skip one-time security codes, login alerts, newsletters and marketing."""
+
+
+def criteria_for(source: str) -> str:
+    return _CRITERIA_EMAIL if (source or "").startswith("composio:gmail") else _CRITERIA_WORK
+
+
 PROMPT = """Source: {source}
 
-Extract ONLY facts that a new employee would need to know 6 months from now.
+Extract ONLY facts worth remembering later, such as a new employee 6 months from now would need.
 Return JSON: {{"facts":[{{"subject":"<who/what>","predicate":"<relationship or action>",
 "object":"<value or outcome>","summary":"<one clear sentence>","confidence":<0.0-1.0>,
 "supersedes":"<exact summary of the fact this replaces, or null>",
 "visibility":"team|shared"}}]}}
 
-EXTRACT:
-- Decisions (we chose X, we dropped Y)
-- Ownership (Alice owns Z, Bob is responsible for W)
-- Dates / deadlines (launch is July 10)
-- Technical choices (using React Native, using Supabase)
-- Process rules (use AI agents to avoid deadline slips)
+{criteria}
 
 DO NOT EXTRACT:
 - Channel admin events (renames, notifications, bot messages)
@@ -177,7 +194,8 @@ def run(conn, ws, incremental=False, limit=20):
         try:
             raw = llm.chat_json(
                 SYSTEM,
-                PROMPT.format(source=ep.get("source", ""), body=(ep.get("body") or "")[:6000]),
+                PROMPT.format(source=ep.get("source", ""), criteria=criteria_for(ep.get("source", "")),
+                              body=(ep.get("body") or "")[:6000]),
                 model=EXTRACT_MODEL,
                 task_name="extract",
             )
