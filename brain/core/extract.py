@@ -28,10 +28,10 @@ _CRITERIA_WORK = """EXTRACT:
 
 # Email threads are mostly not "decisions": they carry scheduled events, requests,
 # reference numbers and who said what. Keep those, in the sender's own terms.
-_CRITERIA_EMAIL = """EXTRACT (one fact per item, naming the people/organisations and exact dates/times/numbers):
-- Meetings, interviews and calls: who, what for, date and time; and any reschedule (state the NEW slot and the old one it replaces)
+_CRITERIA_EMAIL = """EXTRACT (one fact per item). Every fact must name the person AND their organisation, and give exact dates, times and numbers:
+- Meetings, interviews and calls: who, which organisation, what for, date and time. If it was rescheduled, ONE fact stating both the new slot and the old slot it replaced
 - Requests and requirements: what someone asked for or what must be submitted/paid, by whom, by when
-- Replies and outcomes: which person/organisation answered, and what they said (eligibility, approval, rejection, next step)
+- Replies and outcomes: the sender's name and organisation, and what they said (eligibility, approval, rejection, next step). Automatic replies count: say who sent it and what it promises
 - Reference identifiers: case, ticket, order, application and invoice numbers, with what they refer to
 - Deadlines, amounts, fees and commitments
 Skip one-time security codes, login alerts, newsletters and marketing."""
