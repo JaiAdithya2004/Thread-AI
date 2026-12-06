@@ -68,22 +68,38 @@ def _headers():
     return {"x-api-key": key, "Content-Type": "application/json"}
 
 
-@retry(max_attempts=3, base_delay=1.0, max_delay=16.0, jitter=0.4)
+class ComposioClientError(RuntimeError):
+    """Composio rejected the request (bad key, bad input, not found).
+
+    Deterministic, so it is neither retried nor counted against the circuit
+    breaker: a rejected request says nothing about whether Composio is healthy,
+    and counting it let two bad calls lock every user out for a minute."""
+
+
+def _request(method, path, *, params=None, body=None, timeout=20):
+    import requests
+    with _composio_breaker:
+        resp = requests.request(method, f"{_BASE}{path}", headers=_headers(),
+                                params=params, json=body, timeout=timeout)
+        # Only server faults, timeouts and rate limits count as an unhealthy service.
+        if resp.status_code >= 500 or resp.status_code in (408, 429):
+            resp.raise_for_status()
+    if resp.status_code >= 400:
+        raise ComposioClientError(
+            f"Composio returned HTTP {resp.status_code}: {resp.text[:200]}")
+    return resp.json()
+
+
+@retry(max_attempts=3, base_delay=1.0, max_delay=16.0, jitter=0.4,
+       reraise_on=(ComposioClientError,))
 def _get(path, params=None):
-    import requests
-    with _composio_breaker:
-        resp = requests.get(f"{_BASE}{path}", headers=_headers(), params=params, timeout=20)
-        resp.raise_for_status()
-        return resp.json()
+    return _request("GET", path, params=params, timeout=20)
 
 
-@retry(max_attempts=3, base_delay=1.0, max_delay=16.0, jitter=0.4)
+@retry(max_attempts=3, base_delay=1.0, max_delay=16.0, jitter=0.4,
+       reraise_on=(ComposioClientError,))
 def _post(path, body):
-    import requests
-    with _composio_breaker:
-        resp = requests.post(f"{_BASE}{path}", headers=_headers(), json=body, timeout=30)
-        resp.raise_for_status()
-        return resp.json()
+    return _request("POST", path, body=body, timeout=30)
 
 
 def list_connected_apps(user_id: str = None):

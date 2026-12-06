@@ -26,9 +26,15 @@ from typing import Callable, Tuple, Type
 
 class CircuitOpen(Exception):
     """Raised when a circuit breaker is in the OPEN state."""
-    def __init__(self, name: str):
-        super().__init__(f"Circuit '{name}' is open — failing fast")
+    def __init__(self, name: str, last_error: str = ""):
+        msg = f"Circuit '{name}' is open — failing fast"
+        if last_error:
+            # Without this the only thing anyone sees is that the breaker is open,
+            # never what made it open.
+            msg += f" (last error: {last_error})"
+        super().__init__(msg)
         self.name = name
+        self.last_error = last_error
 
 
 class CircuitBreaker:
@@ -50,6 +56,7 @@ class CircuitBreaker:
         self._state            = self.CLOSED
         self._failures         = 0
         self._opened_at        = 0.0
+        self._last_error       = ""
         self._lock             = threading.Lock()
 
     @property
@@ -64,7 +71,7 @@ class CircuitBreaker:
                     self._state = self.HALF_OPEN
                     print(f"[circuit:{self.name}] HALF-OPEN — probing", file=sys.stderr)
                 else:
-                    raise CircuitOpen(self.name)
+                    raise CircuitOpen(self.name, self._last_error)
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -80,6 +87,7 @@ class CircuitBreaker:
                 pass
             else:
                 self._failures += 1
+                self._last_error = f"{exc_type.__name__}: {str(exc_val)[:200]}"
                 if self._state == self.HALF_OPEN or self._failures >= self.failure_threshold:
                     self._state    = self.OPEN
                     self._opened_at = time.monotonic()
