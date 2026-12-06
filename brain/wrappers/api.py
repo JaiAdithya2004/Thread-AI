@@ -2175,6 +2175,29 @@ async def sync(
             "message": "Sync started - facts will appear within 1-2 minutes."}
 
 
+@app.get("/api/coverage")
+def coverage(identity: Identity = Depends(require_not_guest)):
+    """How complete each of this person's connected apps is.
+
+    One row per app: what is stored, how far back it reaches, how much has been
+    turned into facts, whether the last fetch reached the end of the source, and
+    one status word (complete / processing / partial / failed / unverified)."""
+    from brain.core import db as _db
+    b = _brain(identity)          # builds the connection and applies migrations
+    try:
+        rows = _db.get_coverage(b.conn, identity.workspace_id, identity.user_id)
+    finally:
+        b.close()
+    out = []
+    for r in rows:
+        r["status"] = _db.coverage_status(r)
+        for k in ("oldest", "newest", "last_run_at"):
+            if r.get(k) is not None:
+                r[k] = r[k].isoformat()
+        out.append(r)
+    return {"apps": out}
+
+
 @app.post("/api/sync/auto")
 def sync_auto(identity: Identity = Depends(require_not_guest)):
     """Keep this member's connected apps current without anyone pressing Sync.

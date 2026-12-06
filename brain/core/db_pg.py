@@ -247,6 +247,36 @@ def migrate(conn):
             ON facts(workspace_id, owner_id)
             WHERE owner_id IS NOT NULL
     """)
+    # Latest sync run per person and app: what came back, whether the fetch reached
+    # the end, what failed. The coverage report is built from this plus what is stored.
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sync_coverage (
+            workspace_id TEXT NOT NULL,
+            user_id      TEXT NOT NULL,
+            app          TEXT NOT NULL,
+            last_run_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+            fetched      INTEGER NOT NULL DEFAULT 0,
+            kept         INTEGER NOT NULL DEFAULT 0,
+            new_items    INTEGER NOT NULL DEFAULT 0,
+            pages        INTEGER NOT NULL DEFAULT 0,
+            exhausted    BOOLEAN,
+            errors       TEXT,
+            PRIMARY KEY (workspace_id, user_id, app)
+        )
+    """)
+    # Full-text index on the source text, so a fact can be found by words the
+    # extraction left out of its one-line summary (see search_episode_facts).
+    cur.execute("SAVEPOINT _ep_fts")
+    try:
+        cur.execute("""
+            CREATE INDEX IF NOT EXISTS episodes_fts_idx ON episodes
+                USING gin (to_tsvector('english',
+                           coalesce(title,'') || ' ' || coalesce(body,'')))
+        """)
+        cur.execute("RELEASE SAVEPOINT _ep_fts")
+    except Exception:
+        cur.execute("ROLLBACK TO SAVEPOINT _ep_fts")
+        cur.execute("RELEASE SAVEPOINT _ep_fts")
     # NOTE: The HNSW index (facts_vec_768_idx) is NOT created here — building it
     # on app startup blocks all requests. Run scripts/db/rebuild_index.py once after
     # reembed_gemini.py finishes to create it. Search still works without the index
@@ -1178,6 +1208,108 @@ def search_fts(conn, query: str, n: int = 30, include_invalid: bool = False,
         ORDER BY rank DESC
         LIMIT %s
     """, params)
+    rows = cur.fetchall()
+    cur.close()
+    return [r["id"] for r in rows]
+
+
+def record_coverage(conn, ws: str, user_id: str, app: str, stats: dict, new_items: int = 0):
+    """Store the outcome of one app's fetch. Replaces the previous run's row."""
+    errors = "; ".join((stats.get("errors") or [])[:5]) or None
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO sync_coverage
+            (workspace_id, user_id, app, last_run_at, fetched, kept, new_items,
+             pages, exhausted, errors)
+        VALUES (%s,%s,%s, now(), %s,%s,%s,%s,%s,%s)
+        ON CONFLICT (workspace_id, user_id, app) DO UPDATE SET
+            last_run_at = now(), fetched = EXCLUDED.fetched, kept = EXCLUDED.kept,
+            new_items = EXCLUDED.new_items, pages = EXCLUDED.pages,
+            exhausted = EXCLUDED.exhausted, errors = EXCLUDED.errors
+    """, (ws, user_id, app, stats.get("fetched", 0), stats.get("kept", 0), new_items,
+          stats.get("pages", 0), stats.get("exhausted"), errors))
+    conn.commit()
+    cur.close()
+
+
+def get_coverage(conn, ws: str, user_id: str) -> list:
+    """One row per connected app for this person: what is stored, how far back it
+    reaches, how much is turned into facts, and how the last fetch ended."""
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT e.source,
+               count(*)                                   AS stored,
+               min(e.occurred_at)                         AS oldest,
+               max(e.occurred_at)                         AS newest,
+               count(*) FILTER (WHERE e.extracted = 0)    AS pending,
+               (SELECT count(*) FROM facts f JOIN episodes e2 ON f.episode_id = e2.id
+                 WHERE e2.workspace_id = e.workspace_id AND e2.acl = e.acl
+                   AND e2.source = e.source AND f.invalidated_at IS NULL) AS facts
+          FROM episodes e
+         WHERE e.workspace_id = %s AND e.acl = %s AND e.source LIKE 'composio:%%'
+         GROUP BY e.source, e.workspace_id, e.acl
+    """, (ws, user_id))
+    stored = {r["source"].split(":", 1)[1]: dict(r) for r in cur.fetchall()}
+    cur.execute("SELECT * FROM sync_coverage WHERE workspace_id=%s AND user_id=%s", (ws, user_id))
+    runs = {r["app"]: dict(r) for r in cur.fetchall()}
+    cur.close()
+    out = []
+    for app in sorted(set(stored) | set(runs)):
+        st, run = stored.get(app, {}), runs.get(app, {})
+        out.append({
+            "app": app,
+            "stored": st.get("stored", 0), "facts": st.get("facts", 0),
+            "pending": st.get("pending", 0),
+            "oldest": st.get("oldest"), "newest": st.get("newest"),
+            "last_run_at": run.get("last_run_at"), "fetched": run.get("fetched"),
+            "pages": run.get("pages"), "exhausted": run.get("exhausted"),
+            "errors": run.get("errors"),
+        })
+    return out
+
+
+def coverage_status(row: dict) -> str:
+    """failed | partial | processing | complete | unverified — one word for the UI.
+
+    complete means the fetch reached the end of the source and nothing is waiting
+    to be turned into facts. unverified means the app gives no end-of-data signal,
+    so we can say what we stored but not that it is everything."""
+    if row.get("errors") and not row.get("stored"):
+        return "failed"
+    if row.get("errors") or row.get("exhausted") is False:
+        return "partial"
+    if row.get("pending"):
+        return "processing"
+    if row.get("exhausted") is True:
+        return "complete"
+    return "unverified"
+
+
+_EP_TSV = ("to_tsvector('english', coalesce(e.title,'') || ' ' || coalesce(e.body,''))")
+
+
+def search_episode_facts(conn, query: str, n: int = 30, include_invalid: bool = False,
+                         workspace_id: str = None) -> list:
+    """Fact ids whose SOURCE text matches the query, best-matching source first.
+
+    A fact is a one-line summary of an email; the extractor can leave out a word
+    the email has (the company's name, the role). Searching only summaries makes
+    that word unfindable. This searches the original text and returns the facts
+    drawn from the matching emails."""
+    tsq = fts_or_query(query)
+    if not tsq or not workspace_id:
+        return []
+    valid = "" if include_invalid else "AND f.invalidated_at IS NULL"
+    cur = conn.cursor()
+    cur.execute(f"""
+        SELECT f.id, ts_rank({_EP_TSV}, to_tsquery('english', %s)) AS rank
+          FROM episodes e JOIN facts f ON f.episode_id = e.id
+         WHERE e.workspace_id = %s AND f.workspace_id = %s
+           AND {_EP_TSV} @@ to_tsquery('english', %s)
+           {valid}
+         ORDER BY rank DESC
+         LIMIT %s
+    """, [tsq, workspace_id, workspace_id, tsq, n])
     rows = cur.fetchall()
     cur.close()
     return [r["id"] for r in rows]

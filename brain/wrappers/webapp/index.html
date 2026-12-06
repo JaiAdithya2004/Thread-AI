@@ -1443,6 +1443,12 @@ async function _refreshConnected(){
       }
     });
     _HUB.connected = live;
+    // How complete each connected app's data is (stored, date range, facts, status).
+    try {
+      const cov = await api.get('/api/coverage');
+      _HUB.coverage = {};
+      (cov.apps || []).forEach(a => { _HUB.coverage[a.app] = a; });
+    } catch(e) { _HUB.coverage = _HUB.coverage || {}; }
   }catch(e){ /* keep what we have; the next refresh will retry */ }
 }
 
@@ -1583,6 +1589,7 @@ const _CATALOG = [
 const _HUB = {
   allApps: _CATALOG.slice(),
   connected: {},                      // filled from the server by _refreshConnected()
+  coverage: {},                       // per-app sync completeness, from /api/coverage
   activeCat: 'all',
   loaded: false,
 };
@@ -1652,6 +1659,21 @@ function _filterApps() {
   }
 }
 
+function _coverageHtml(slug) {
+  const c = (_HUB.coverage || {})[slug];
+  if (!c) return `<div style="font-size:11px;color:var(--muted)">Waiting for the first sync…</div>`;
+  const label = {complete:['✓ Complete','#2d7a3a'], processing:['Processing…','#9a6b00'],
+                 partial:['Partial — more to fetch','#c64545'], failed:['Failed','#c64545'],
+                 unverified:['Not verified complete','var(--muted)']}[c.status] || ['', 'var(--muted)'];
+  const d = v => v ? new Date(v).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : '';
+  const range = (c.oldest && c.newest) ? ` · ${d(c.oldest)} – ${d(c.newest)}` : '';
+  const wait = c.pending ? ` · ${c.pending} waiting` : '';
+  const tip = c.errors ? ` title="${escHtml(c.errors)}"` : '';
+  return `<div${tip} style="font-size:11px;color:var(--muted);line-height:1.5">
+    ${c.stored} items${range} · ${c.facts} facts${wait}<br>
+    <span style="font-weight:600;color:${label[1]}">${label[0]}</span></div>`;
+}
+
 function _buildMarketCard(grid, app, isConnected) {
   const slug = app.slug || '';
   const name = app.name || slug;
@@ -1689,6 +1711,7 @@ function _buildMarketCard(grid, app, isConnected) {
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">${status}</div>
       </div>
     </div>
+    ${isConnected ? _coverageHtml(slug) : ''}
     ${btn}`;
   grid.appendChild(card);
 }

@@ -38,16 +38,9 @@ _APP_ACTIONS = {
     "notion": [
         ("NOTION_SEARCH_NOTION_PAGE", {"query": "", "page_size": 50}),
     ],
-    "googlecalendar": [
-        ("GOOGLECALENDAR_LIST_CALENDARS", {}),
-        ("GOOGLECALENDAR_GET_CURRENT_DATE_TIME", {}),
-    ],
+    # googlecalendar and github: synced by multi-step fetchers (composio_apps.py).
     "googledrive": [
         ("GOOGLEDRIVE_LIST_FILES", {"mime_type": "application/vnd.google-apps.document"}),
-    ],
-    "github": [
-        ("GITHUB_LIST_REPOSITORIES_FOR_THE_AUTHENTICATED_USER", {"per_page": 50}),
-        ("GITHUB_LIST_ISSUES_BY_REPO", {"per_page": 50}),
     ],
     "linear": [
         ("LINEAR_LIST_ISSUES", {"first": 50}),
@@ -59,6 +52,19 @@ _APP_ACTIONS = {
         ("HUBSPOT_LIST_CONTACTS", {"limit": 50}),
     ],
 }
+
+def _github_special(execute, entity_id, since, st):
+    from brain.core.connectors.composio_apps import github_fetch
+    return github_fetch(execute, entity_id, since, st)
+
+
+def _calendar_special(execute, entity_id, since, st):
+    from brain.core.connectors.composio_apps import calendar_fetch
+    return calendar_fetch(execute, entity_id, since, st)
+
+
+# Apps synced by a multi-step fetcher instead of the flat action list above.
+_SPECIAL_FETCHERS = {"github": _github_special, "googlecalendar": _calendar_special}
 
 _composio_breaker = get_breaker("composio", failure_threshold=5, recovery_timeout=60.0)
 
@@ -275,6 +281,43 @@ def execute_action(action_slug: str, arguments: dict, entity_id: str = "default"
     return _post(f"/tools/execute/{action_slug}", body)
 
 
+def _gmail_pages(args: dict, entity_id: str, since, max_pages: int = 100, state: dict = None):
+    """Yield one raw result per page of GMAIL_FETCH_EMAILS until Gmail has no more.
+
+    One request returns only part of a mailbox: the first sync used to ask once for
+    100 and stopped there, and a later sync could never reach mail beyond its first
+    page. Pages are kept small (a large page is refused as too big) and followed via
+    nextPageToken. The category filter is kept on later syncs too, and the date
+    window starts a day early because Gmail's `after:` has day granularity; the
+    overlap is harmless since ingestion de-duplicates by content."""
+    import sys
+    args = dict(args, max_results=25)
+    if since is not None:
+        day = (since - datetime.timedelta(days=1)).strftime("%Y/%m/%d")
+        args["query"] = f"{args.get('query') or 'category:primary'} after:{day}"
+    token = None
+    for page in range(max_pages):
+        a = dict(args)
+        if token:
+            a["page_token"] = token
+        res = execute_action("GMAIL_FETCH_EMAILS", a, entity_id=entity_id)
+        data = res.get("data") if isinstance(res, dict) else None
+        if state is not None:
+            state["pages"] = state.get("pages", 0) + 1
+            state["fetched"] = state.get("fetched", 0) + (
+                len(data.get("messages") or []) if isinstance(data, dict) else 0)
+        yield res
+        token = data.get("nextPageToken") if isinstance(data, dict) else None
+        if not token:
+            if state is not None:
+                state["exhausted"] = True     # Gmail said there is nothing further
+            return
+    if state is not None:
+        state["exhausted"] = False            # stopped by the page cap, not by the end
+    print(f"[integrations] gmail: stopped after {max_pages} pages; more mail remains "
+          "and will be picked up on a later sync", file=sys.stderr)
+
+
 def _filter_since(episodes: list, since: datetime.datetime) -> list:
     """Drop episodes whose occurred_at is older than `since`. Keeps episodes
     with unparseable or missing timestamps (safer to over-ingest than miss)."""
@@ -302,6 +345,15 @@ def _normalize_result(app, action, raw_result) -> list:
     data = raw_result.get("response") or raw_result.get("data") or raw_result
 
     now = datetime.datetime.utcnow().isoformat()
+
+    # GitHub and Calendar results come from multi-step fetchers (composio_apps) that
+    # tag what they carry; they are shaped there, not guessed here.
+    if app == "github" and isinstance(data, dict) and data.get("kind"):
+        from brain.core.connectors.composio_apps import normalize_github
+        return normalize_github(data, now)
+    if app == "googlecalendar" and isinstance(data, dict) and "events" in data:
+        from brain.core.connectors.composio_apps import normalize_calendar
+        return normalize_calendar(data, now)
 
     if app == "gmail":
         # GMAIL_FETCH_EMAILS returns a list of email objects
@@ -462,6 +514,9 @@ class ComposioConnector(Connector):
         self.app = app
         self.user_id = user_id or "default"
         self._connected = None
+        # Per-app account of the last fetch: what came back, whether it reached the
+        # end, what failed. Read by the engine to build the coverage report.
+        self.stats = {}
 
     def _connected_apps(self):
         if self._connected is None:
@@ -523,27 +578,53 @@ class ComposioConnector(Connector):
                 continue
             entity_id = account.get("user_id") or self.user_id
             actions = _APP_ACTIONS.get(app, [])
+            st = self.stats.setdefault(app, {"fetched": 0, "kept": 0, "pages": 0,
+                                             "exhausted": None, "errors": []})
+            # Apps that need several dependent requests (list repos, then each repo's
+            # issues) have their own fetcher, which records its own paging in `st`.
+            special = app in _SPECIAL_FETCHERS
+            if special:
+                actions = [(app + "_sync", {})]
             for action_slug, args in actions:
                 try:
-                    # Inject date filter when we have a watermark
-                    if since is not None and "query" in args:
-                        args = dict(args, query=f"after:{since.strftime('%Y/%m/%d')}")
-                    result = execute_action(action_slug, args, entity_id=entity_id)
-                    total_calls += 1
-                    eps = list(_normalize_result(app, action_slug, result))
-                    # Filter to items newer than watermark when possible
-                    if since is not None:
-                        eps = _filter_since(eps, since)
-                    total_items += len(eps)
-                    for ep in eps:
-                        ep["acl"] = acl_owner
-                        # Carried through ingestion so extracted facts inherit
-                        # ownership and stay private to the connecting user.
-                        ep["owner_id"] = acl_owner
-                        ep["visibility"] = "private"
-                        yield ep
+                    if special:
+                        page_state = {}
+                        results = _SPECIAL_FETCHERS[app](execute_action, entity_id, since, st)
+                    elif action_slug == "GMAIL_FETCH_EMAILS":
+                        page_state = {}
+                        results = _gmail_pages(args, entity_id, since, state=page_state)
+                    else:
+                        page_state = None
+                        results = [execute_action(action_slug, args, entity_id=entity_id)]
+                    for result in results:
+                        if special:                      # (action_slug, raw result) pairs
+                            action_slug, result = result
+                        total_calls += 1
+                        eps = list(_normalize_result(app, action_slug, result))
+                        # Filter to items newer than watermark when possible
+                        if since is not None:
+                            eps = _filter_since(eps, since)
+                        total_items += len(eps)
+                        st["kept"] += len(eps)
+                        if special:
+                            st["fetched"] += len(eps)
+                        elif page_state is None:       # no paging info for this app
+                            st["fetched"] += len(eps)
+                            st["pages"] += 1
+                        for ep in eps:
+                            ep["acl"] = acl_owner
+                            # Carried through ingestion so extracted facts inherit
+                            # ownership and stay private to the connecting user.
+                            ep["owner_id"] = acl_owner
+                            ep["visibility"] = "private"
+                            yield ep
+                    if page_state and not special:
+                        st["fetched"] += page_state.get("fetched", 0)
+                        st["pages"] += page_state.get("pages", 0)
+                        st["exhausted"] = page_state.get("exhausted")
                 except Exception as e:
                     import sys
+                    st["errors"].append(f"{action_slug}: {str(e)[:160]}")
                     print(f"[integrations] {app}/{action_slug} error: {e}", file=sys.stderr)
 
         # Meter this run (fire-and-forget)

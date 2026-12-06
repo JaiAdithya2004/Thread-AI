@@ -131,6 +131,21 @@ class Brain:
                 pass
             return True   # unknown: do the cheaper incremental sync, not a full pull
 
+    def _record_coverage(self, connector, new_items: int):
+        """Save what the fetch reached, per app. Never lets a bookkeeping failure
+        break a sync."""
+        try:
+            for app_slug, stats in (getattr(connector, "stats", None) or {}).items():
+                db.record_coverage(self.conn, self.ws, self.caller, app_slug, stats,
+                                   new_items=new_items)
+        except Exception as e:
+            import sys
+            print(f"[engine] coverage write failed: {e}", file=sys.stderr)
+            try:
+                self.conn.rollback()
+            except Exception:
+                pass
+
     def backfill(self, source: str, team_id: str = None, app: str = None) -> dict:
         """
         Pull full history from a connector, normalize, dedupe, ingest, extract.
@@ -158,6 +173,7 @@ class Brain:
 
         # ingest is idempotent — content-hash dedup prevents duplicates on re-run
         n_ep = ingest.run(self.conn, self.ws, episodes, team_id=tid, trigger="backfill")
+        self._record_coverage(connector, n_ep)
         clear_billing_context()
 
         try:
@@ -207,6 +223,7 @@ class Brain:
                     "error": str(e)}
 
         n_ep = ingest.run(self.conn, self.ws, episodes, team_id=tid, trigger="poll")
+        self._record_coverage(connector, n_ep)
         clear_billing_context()
 
         if USE_ASYNC_WORKER:
