@@ -1,4 +1,4 @@
-name: Connector sync
+﻿name: Connector sync
 
 # Keeps the knowledge base current without a long-running worker.
 #
@@ -7,7 +7,7 @@ name: Connector sync
 # incremental sync on a schedule instead: GitHub runs the job, the script does
 # one pass against the same connector_sync_state watermark, and exits.
 #
-# Interoperates with the worker rather than replacing it — if a worker is ever
+# Interoperates with the worker rather than replacing it â€” if a worker is ever
 # deployed, whichever runs last simply advances the watermark.
 
 on:
@@ -30,7 +30,7 @@ jobs:
 
     # The secrets live on the Production environment, not at repository level.
     # Without this, secrets.* resolves to empty strings and every run syncs
-    # nothing — which is what the missing-secrets guard below exists to catch.
+    # nothing â€” which is what the missing-secrets guard below exists to catch.
     environment: Production
 
     env:
@@ -38,7 +38,6 @@ jobs:
       COMPOSIO_API_KEY:  ${{ secrets.COMPOSIO_API_KEY }}
       GEMINI_API_KEY:    ${{ secrets.GEMINI_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      BRAIN_WORKSPACE:   ${{ secrets.BRAIN_WORKSPACE }}
       BRAIN_KEY_ENCRYPTION_KEY: ${{ secrets.BRAIN_KEY_ENCRYPTION_KEY }}
       BRAIN_ENV:         production
 
@@ -63,7 +62,7 @@ jobs:
           [ -z "$GEMINI_API_KEY" ]   && missing="$missing GEMINI_API_KEY"
           if [ -n "$missing" ]; then
             echo "Missing required secrets:$missing" >&2
-            echo "Add them under Settings → Secrets and variables → Actions." >&2
+            echo "Add them under Settings â†’ Secrets and variables â†’ Actions." >&2
             exit 1
           fi
           echo "all required secrets present"

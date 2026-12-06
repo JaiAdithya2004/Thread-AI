@@ -44,60 +44,17 @@ def _load_env():
         pass
 
 
-def _discover_workspaces(conn, explicit=None):
-    """Workspaces to sync: the one given, else every workspace holding data."""
-    if explicit:
-        return [explicit]
-    cur = conn.cursor()
-    cur.execute("SELECT DISTINCT workspace_id FROM episodes ORDER BY workspace_id")
-    rows = [r["workspace_id"] for r in cur.fetchall()]
-    cur.close()
-    return rows
-
-
-def sync_workspace(ws: str, source: str = "composio", team_id: str = "shared") -> dict:
-    """Incremental sync for one workspace. Mirrors worker.sync_source without arq."""
-    from brain.engine import Brain
-    from brain.core import db as _db
-    from brain.core.db_pg import (
-        get_sync_state, set_sync_state,
-        set_sync_state_running, set_sync_state_failed,
-    )
-
-    conn = _db.connect()
-    _db.migrate(conn)
-    state = get_sync_state(conn, ws, source)
-    since = state["last_synced_at"]
-    set_sync_state_running(conn, ws, source, job_id="sync_once")
-    conn.close()
-
-    brain = Brain(workspace_id=ws, team_id=team_id)
-    try:
-        result = brain.sync(source, team_id=team_id, since=since)
-        wconn = _db.connect()
-        # Watermark advances only on success, so a failed pass refetches its
-        # window on the next run instead of silently skipping it.
-        set_sync_state(wconn, ws, source, last_count=result.get("new_episodes", 0))
-        wconn.close()
-        return result
-    except Exception as exc:
-        err = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
-        fconn = _db.connect()
-        set_sync_state_failed(fconn, ws, source, error=err[:2000])
-        fconn.close()
-        raise
-    finally:
-        try:
-            brain.conn.close()
-        except Exception:
-            pass
+from brain.core.autosync import (  # noqa: E402
+    discover_targets as _discover_targets, sync_member as sync_target,
+)
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description="One-shot connector sync")
-    p.add_argument("--workspace", default=os.getenv("BRAIN_WORKSPACE"),
-                   help="Workspace to sync. Defaults to BRAIN_WORKSPACE, "
-                        "or every workspace holding episodes.")
+    # No BRAIN_WORKSPACE default: that variable pinned the scheduled job to a single
+    # workspace, so every other customer's data went stale. Pass --workspace to narrow.
+    p.add_argument("--workspace", default=None,
+                   help="Only sync this workspace. Default: every member of every workspace.")
     p.add_argument("--source", default="composio")
     p.add_argument("--team", default="shared")
     p.add_argument("--dry-run", action="store_true",
@@ -111,35 +68,38 @@ def main() -> int:
 
     from brain.core import db as _db
     conn = _db.connect()
-    workspaces = _discover_workspaces(conn, args.workspace)
+    targets = _discover_targets(conn, args.workspace)
     conn.close()
 
-    if not workspaces:
-        print("no workspaces to sync")
+    if not targets:
+        print("no members to sync")
         return 0
 
-    print(f"syncing {len(workspaces)} workspace(s) from '{args.source}'")
-    failures = 0
-    for ws in workspaces:
+    print(f"syncing {len(targets)} member(s) from '{args.source}'")
+    failures = synced = 0
+    for ws, user in targets:
         t0 = time.perf_counter()
         if args.dry_run:
-            print(f"  [dry-run] would sync {ws}")
+            print(f"  [dry-run] would sync {user} in {ws}")
             continue
         try:
-            r = sync_workspace(ws, source=args.source, team_id=args.team)
-            print(f"  OK   {ws}: +{r.get('new_episodes', 0)} episodes, "
+            r = sync_target(ws, user, source=args.source, team_id=args.team)
+            if r.get("skipped"):
+                print(f"  skip {user}: {r['skipped']}")
+                continue
+            synced += 1
+            print(f"  OK   {user}: +{r.get('new_episodes', 0)} episodes, "
                   f"+{r.get('new_facts', 0)} facts  ({time.perf_counter()-t0:.1f}s)")
         except Exception as exc:
             failures += 1
-            # Keep going: one bad workspace must not block the rest.
-            print(f"  FAIL {ws}: {type(exc).__name__}: {str(exc)[:160]}", file=sys.stderr)
+            # Keep going: one bad member must not block the rest.
+            print(f"  FAIL {user}: {type(exc).__name__}: {str(exc)[:160]}", file=sys.stderr)
 
     if failures:
-        print(f"\n{failures}/{len(workspaces)} workspace(s) failed", file=sys.stderr)
+        print(f"\n{failures}/{len(targets)} member(s) failed", file=sys.stderr)
         return 1
-    print("\nall workspaces synced")
+    print(f"\nsynced {synced} member(s)")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -110,7 +110,28 @@ class Brain:
             return False
 
     # ---- ingest (batch / event) ----
-    def backfill(self, source: str, team_id: str = None) -> dict:
+    def _has_episodes(self, source_prefix: str) -> bool:
+        """True if the caller already has anything ingested from the source.
+
+        Connector episodes carry their owner in `acl`, so this is per person: in a
+        shared company workspace one member having synced does not mean the next
+        member has."""
+        try:
+            cur = self.conn.cursor()
+            cur.execute("SELECT 1 FROM episodes WHERE workspace_id=%s AND source LIKE %s "
+                        "AND acl=%s LIMIT 1",
+                        (self.ws, source_prefix + "%", self.caller))
+            found = cur.fetchone() is not None
+            cur.close()
+            return found
+        except Exception:
+            try:
+                self.conn.rollback()
+            except Exception:
+                pass
+            return True   # unknown: do the cheaper incremental sync, not a full pull
+
+    def backfill(self, source: str, team_id: str = None, app: str = None) -> dict:
         """
         Pull full history from a connector, normalize, dedupe, ingest, extract.
         Connector failures are isolated — a broken connector returns 0 episodes
@@ -127,7 +148,7 @@ class Brain:
 
         try:
             # Pass caller identity to connectors that support per-user isolation
-            connector = REGISTRY[source](user_id=self.caller) if source == "composio" else REGISTRY[source]()
+            connector = REGISTRY[source](app=app, user_id=self.caller) if source == "composio" else REGISTRY[source]()
             episodes = connector.backfill()
         except Exception as e:
             print(f"[engine] connector '{source}' backfill failed: {e}", file=sys.stderr)
@@ -150,11 +171,23 @@ class Brain:
         n_fa = extract.run(self.conn, self.ws)
         return {"source": source, "team": tid, "episodes": n_ep, "facts": n_fa}
 
-    def sync(self, source: str, team_id: str = None, since=None) -> dict:
+    def sync(self, source: str, team_id: str = None, since=None, app: str = None) -> dict:
         """Incremental poll. `since` is a datetime watermark from connector_sync_state.
         When None the connector defaults to the last 24h."""
         import sys
         tid = team_id or self.team_id
+
+        # A first sync has nothing to be incremental against. The default window is
+        # the last 24 hours, which on a freshly connected mailbox finds almost
+        # nothing, so the first run pulls the connector's full history instead.
+        if source == "composio" and since is None and not self._has_episodes(
+                f"composio:{app}" if app else "composio:"):
+            res = self.backfill(source, team_id=tid, app=app)
+            return {"source": source, "team": tid,
+                    "new_episodes": res.get("episodes", 0),
+                    "new_facts": res.get("facts", 0), "first_sync": True,
+                    **({"error": res["error"]} if res.get("error") else {})}
+
         db.ensure_team(self.conn, self.ws, tid, tid.replace("-", " ").title())
 
         from brain.core.connectors.composio import set_billing_context, clear_billing_context
@@ -162,7 +195,7 @@ class Brain:
 
         try:
             if source == "composio":
-                connector = REGISTRY[source](user_id=self.caller)
+                connector = REGISTRY[source](app=app, user_id=self.caller)
                 episodes = connector.poll(since=since)
             else:
                 connector = REGISTRY[source]()

@@ -582,7 +582,7 @@ details.answer-sources{border-top:none}
           <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
           <input id="appSearch" placeholder="Search 1,000+ apps…" oninput="_filterApps()" style="width:100%;padding:8px 12px 8px 34px;background:var(--surface-soft);border:1px solid var(--hairline);color:var(--ink);border-radius:8px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box">
         </div>
-        <button class="btn-sm btn-sync admin-only" onclick="_syncAllConnected(this)" style="white-space:nowrap">↻ Sync all connected</button>
+        <span style="font-size:11px;color:var(--muted);white-space:nowrap">Connected apps sync automatically</span>
       </div>
 
       <!-- Category filter chips -->
@@ -1675,7 +1675,7 @@ function _buildMarketCard(grid, app, isConnected) {
   const btn = isConnected
     ? (isAdmin
         ? `<div style="display:flex;gap:5px">
-            <button class="btn-sm btn-sync" style="flex:1;font-size:11px;padding:5px 0" onclick="_syncConnected('${escHtml(slug)}',this)">↻ Sync</button>
+            <div style="flex:1;font-size:11px;text-align:center;color:#2d7a3a;padding:5px 0">✓ Auto-sync</div>
             <button class="btn-sm" style="flex:1;font-size:11px;padding:5px 0;background:#fef2f2;color:#c64545;border:1px solid #fecaca" onclick="_disconnectApp('${escHtml(slug)}',this)">✕ Disconnect</button>
            </div>`
         : `<div style="font-size:11px;text-align:center;color:#2d7a3a;padding:5px 0">✓ Active</div>`)
@@ -1737,10 +1737,16 @@ async function _syncConnected(slug, btn) {
   const orig = btn.textContent;
   btn.textContent = '…'; btn.disabled = true;
   try {
-    const res = await api.post('/api/sync', {source: 'integrations', app: slug});
-    const eps   = res.new_episodes ?? res.episodes ?? 0;
-    const facts = res.new_facts    ?? res.facts    ?? 0;
-    toast(`✓ ${slug}: ${eps} episodes, ${facts} facts`, 'ok');
+    const res = await api.post('/api/sync', {source: 'composio', app: slug});
+    // The server starts the sync in the background and answers at once; it does not
+    // know the counts yet, so do not report "0 episodes, 0 facts" as if it had.
+    if (res.status === 'syncing') {
+      toast(`Syncing ${slug}… the first sync pulls your history and can take a few minutes. Facts appear as it finishes.`, 'ok');
+    } else {
+      const eps   = res.new_episodes ?? res.episodes ?? 0;
+      const facts = res.new_facts    ?? res.facts    ?? 0;
+      toast(`✓ ${slug}: ${eps} episodes, ${facts} facts`, 'ok');
+    }
     S.teams = await api.get('/api/teams');
     renderDeptSelect(); loadConnectedSources();
   } catch(e) { toast('Sync error: ' + e.message, 'err'); }
@@ -1772,13 +1778,9 @@ async function _syncAllConnected(btn) {
       if (btn) { btn.textContent = '↻ Sync all connected'; btn.disabled = false; }
       return;
     }
-    let totalEps = 0, totalFacts = 0;
-    for (const slug of slugs) {
-      const res = await api.post('/api/sync', {source: 'integrations', app: slug});
-      totalEps   += res.new_episodes ?? res.episodes ?? 0;
-      totalFacts += res.new_facts    ?? res.facts    ?? 0;
-    }
-    toast(`✓ All synced: ${totalEps} episodes, ${totalFacts} facts`, 'ok');
+    // One request syncs every app this user connected.
+    await api.post('/api/sync', {source: 'composio'});
+    toast(`Syncing ${slugs.length} app${slugs.length > 1 ? 's' : ''}… the first sync can take a few minutes. Facts appear as it finishes.`, 'ok');
     S.teams = await api.get('/api/teams');
     renderDeptSelect(); loadConnectedSources();
   } catch(e) { toast('Error: ' + e.message, 'err'); }
@@ -2819,6 +2821,22 @@ async function revokeInvite(inviteId){
   } catch(e){ toast('Error: '+e.message,'err'); }
 }
 
+// Connected apps stay current without anyone pressing Sync: ask the server when the
+// page opens and every few minutes after. The server answers "fresh" (and fetches
+// nothing) when this person synced recently, so this is cheap to call often.
+let _autoSyncTimer = null;
+async function _autoSyncOnce(){
+  try {
+    const r = await api.post('/api/sync/auto', {});
+    if (r && r.status === 'syncing') setTimeout(()=>{ try{ loadConnectedSources(); }catch(e){} }, 60000);
+  } catch(e) { /* quiet: the scheduled job covers it */ }
+}
+function startAutoSync(){
+  if (_autoSyncTimer) return;
+  _autoSyncOnce();
+  _autoSyncTimer = setInterval(_autoSyncOnce, 5 * 60 * 1000);
+}
+
 async function loadApp(){
   try{
     [S.teams, S.status, S.me] = await Promise.all([
@@ -2833,6 +2851,7 @@ async function loadApp(){
     renderConnections();
     loadConvList();
     loadConnectedSources();
+    startAutoSync();
 
     const isIndividual = S.me?.account_type === 'individual';
     if(!isIndividual && S.teams.length && S.me?.is_admin !== false){

@@ -182,6 +182,31 @@ def _content_security_policy() -> str:
     )
 
 
+_PLACEHOLDER_BASES = ("", "http://localhost:7070", "https://your-app.vercel.app")
+
+
+def _app_base_url(request: "Request | None" = None) -> str:
+    """The public address of this deployment, for links that leave the app.
+
+    APP_BASE_URL is the explicit setting. When it is unset (or still the template
+    placeholder), falling back to localhost sent every OAuth return to
+    http://localhost:7070, so the connection was made but the callback that saves
+    routing and registers live updates never reached the server. Fall back instead
+    to the host the platform reports, then the request's own address."""
+    env = os.getenv("APP_BASE_URL", "").strip().rstrip("/")
+    if env and env not in _PLACEHOLDER_BASES:
+        return env
+    prod = os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "").strip().rstrip("/")
+    if prod:
+        return prod if prod.startswith("http") else "https://" + prod
+    if request is not None:
+        host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
+        if host and not host.startswith(("localhost", "127.0.0.1")):
+            proto = (request.headers.get("x-forwarded-proto") or "https").split(",")[0].strip()
+            return f"{proto}://{host}"
+    return env or "http://localhost:7070"
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         resp: Response = await call_next(request)
@@ -333,10 +358,13 @@ class BackfillRequest(BaseModel):
 
 class SyncRequest(BaseModel):
     source: str
+    app: str = ""          # optional: sync one connected app instead of all of them
 
     def model_post_init(self, __context):
         if not _SLUG_RE.match(self.source):
             raise ValueError("source must be a valid slug")
+        if self.app and not _SLUG_RE.match(self.app):
+            raise ValueError("app must be a valid slug")
 
 class ComposioConnectRequest(BaseModel):
     app: str
@@ -1176,6 +1204,7 @@ def composio_disconnect(account_id: str,
 @app.post("/api/composio/connect")
 def composio_connect(
     req: ComposioConnectRequest,
+    request: Request,
     identity: Identity = Depends(require_not_guest),
 ):
     """Initiate OAuth for a Composio app. Uses the caller's user_id as entity_id
@@ -1190,7 +1219,7 @@ def composio_connect(
         # it must not trust ids supplied in its own query string.
         from urllib.parse import quote
         from brain.auth import sign_state
-        app_base = os.getenv("APP_BASE_URL", "http://localhost:7070").rstrip("/")
+        app_base = _app_base_url(request)
         state = sign_state({
             "user_id": identity.user_id,
             "workspace_id": identity.workspace_id,
@@ -1247,7 +1276,7 @@ def composio_oauth_callback(
             print(f"[callback] route upsert failed: {e}", file=sys.stderr)
 
     # Register webhook triggers for each newly connected app
-    app_base = os.getenv("APP_BASE_URL", "http://localhost:7070").rstrip("/")
+    app_base = _app_base_url(request)
     webhook_url = f"{app_base}/api/ingest/event"
     webhook_secret = config.COMPOSIO_WEBHOOK_SECRET
 
@@ -1283,8 +1312,9 @@ def composio_oauth_callback(
             import sys
             print(f"[callback] webhook registration error: {e}", file=sys.stderr)
 
-    # Redirect back to the integrations page
-    return RedirectResponse(url="/#integrations", status_code=302)
+    # Back to the app. "/" is the marketing page, not the app, so a user who had
+    # just connected an app landed on the landing page.
+    return RedirectResponse(url="/app", status_code=302)
 
 
 @app.post("/api/auth/signup")
@@ -1833,6 +1863,7 @@ def get_members(
 @app.post("/api/members/invite")
 def invite_member(
     req: InviteRequest,
+    request: Request,
     identity: Identity = Depends(require_admin),
 ):
     """Create a pending invitation for a new member. Admin-only."""
@@ -1884,7 +1915,7 @@ def invite_member(
             raise HTTPException(402, _detail)
 
         token = secrets.token_urlsafe(32)
-        base_url = os.getenv("APP_BASE_URL", "http://localhost:7070").rstrip("/")
+        base_url = _app_base_url(request)
         expires = datetime.datetime.utcnow() + datetime.timedelta(days=7)
         # Serialize properly: interpolating the value would let a quote in
         # team_id corrupt the stored JSON that accept-invite later parses.
@@ -2101,10 +2132,18 @@ async def sync(
 ):
     """Pull recent items from a connector. Enqueues an ARQ job and returns immediately."""
     from brain.engine import REGISTRY
-    if req.source not in REGISTRY:
+    # "integrations" is the name the page used to send; the registry calls the
+    # integration hub "composio". Pages loaded before this fix still send the old
+    # name, so accept it rather than answer them with an error.
+    source = "composio" if req.source == "integrations" else req.source
+    if source not in REGISTRY:
         raise HTTPException(400, f"Unknown source '{req.source}'")
+    req = SyncRequest(source=source, app=req.app)
 
     try:
+        if req.app:
+            # A single-app sync is not supported by the queued job; run it directly.
+            raise RuntimeError("single-app sync runs directly")
         import arq
         pool = await arq.create_pool(
             arq.connections.RedisSettings.from_dsn(config.REDIS_URL)
@@ -2126,7 +2165,7 @@ async def sync(
         def _run():
             try:
                 b = _brain(captured_identity)
-                b.sync(req.source, team_id=captured_identity.team_id)
+                b.sync(req.source, team_id=captured_identity.team_id, app=req.app or None)
             except Exception as e:
                 print(f"[sync] background error: {e}", file=_sys.stderr)
 
@@ -2134,6 +2173,32 @@ async def sync(
 
     return {"source": req.source, "status": "syncing",
             "message": "Sync started - facts will appear within 1-2 minutes."}
+
+
+@app.post("/api/sync/auto")
+def sync_auto(identity: Identity = Depends(require_not_guest)):
+    """Keep this member's connected apps current without anyone pressing Sync.
+
+    The page calls this whenever it opens. A member who synced in the last few
+    minutes (or whose sync is still running) gets "fresh" and nothing is fetched,
+    so opening the page ten times costs one provider call, not ten."""
+    from brain.core import autosync
+    try:
+        if autosync.is_fresh(identity.workspace_id, identity.user_id):
+            return {"status": "fresh"}
+    except Exception as e:
+        print(f"[sync/auto] freshness check failed: {e}", file=__import__("sys").stderr)
+        return {"status": "fresh"}   # fail quiet: the scheduled job still covers it
+
+    def _run():
+        try:
+            autosync.sync_member(identity.workspace_id, identity.user_id,
+                                 team_id=identity.team_id)
+        except Exception as e:
+            print(f"[sync/auto] background error: {e}", file=__import__("sys").stderr)
+
+    threading.Thread(target=_run, daemon=True).start()
+    return {"status": "syncing"}
 
 
 # ── Webhook ingest endpoint ────────────────────────────────────────────────────

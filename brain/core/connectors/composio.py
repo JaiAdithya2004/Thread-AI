@@ -108,8 +108,18 @@ def list_connected_apps(user_id: str = None):
     try:
         params = {}
         if user_id:
-            params["user_id"] = user_id
+            # The filter is `user_ids`. Composio silently ignores an unknown
+            # parameter such as `user_id`, which returned every user's connections
+            # in the project to whoever asked.
+            params["user_ids"] = user_id
         data = _get("/connected_accounts", params=params or None)
+        if user_id:
+            # Never rely on the remote filter alone for isolation: also drop any
+            # row that is explicitly owned by someone else.
+            data = dict(data, items=[
+                i for i in (data.get("items") or [])
+                if (i.get("user_id") or i.get("userId") or user_id) == user_id
+            ])
         return [
             {
                 "id":       item.get("id") or item.get("nanoid", ""),
@@ -452,10 +462,11 @@ class ComposioConnector(Connector):
     def _connected_apps(self):
         if self._connected is None:
             # Filter to this user's connections only (per-user isolation)
-            self._connected = list_connected_apps(user_id=self.user_id)
-            # Fall back to all connections only if user has none of their own
-            if not self._connected and self.user_id != "default":
-                self._connected = list_connected_apps()
+            # Only this user's connections. There is deliberately no fallback to
+            # "everyone's": a user with none of their own used to sync every other
+            # user's mailbox into their workspace.
+            self._connected = list_connected_apps(user_id=self.user_id) \
+                if self.user_id and self.user_id != "default" else []
         return self._connected
 
     def backfill(self):
