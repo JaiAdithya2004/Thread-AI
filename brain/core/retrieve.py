@@ -230,7 +230,7 @@ _NOT_TOPIC = {
 
 
 def _topic_tsquery(query: str) -> str:
-    """AND-query of the subject words only ('kasparro'), or '' when there are none.
+    """AND-query of the subject words only ('acme'), or '' when there are none.
     AND, not OR: for a "latest about X" question every returned fact must be about X."""
     import re as _re
     seen, terms = set(), []
@@ -260,7 +260,7 @@ def _merge_recent(conn, ws: str, fused: list, limit: int = RECENCY_CANDIDATES,
                   LIMIT %s"""
         recent = []
         # Newest facts ABOUT the query's subject. Taking the newest of everything
-        # let unrelated new facts crowd out "latest emails about Kasparro".
+        # let unrelated new facts crowd out "latest emails about Acme".
         tsq = _topic_tsquery(query)
         if tsq:
             cur.execute(sql.format(topic="AND (f.fts_vec @@ to_tsquery('english', %s) OR "

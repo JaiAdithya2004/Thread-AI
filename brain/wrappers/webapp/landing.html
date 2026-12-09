@@ -3,1303 +3,300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thread - Your Company's Second Brain</title>
+  <title>Thread - AI memory for teams</title>
+  <meta name="description" content="Thread turns Gmail, GitHub and Google Calendar into cited facts and keeps what changed, so you can ask what is true now and what was true before." />
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABDgAAAVGCAIAAAD0LZzdAAAAtGVYSWZJSSoACAAAAAYAEgEDAAEAAAABAAAAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAEwIDAAEAAAABAAAAaYcEAAEAAABmAAAAAAAAAGAAAAABAAAAYAAAAAEAAAAGAACQBwAEAAAAMDIxMAGRBwAEAAAAAQIDAACgBwAEAAAAMDEwMAGgAwABAAAA//8AAAKgBAABAAAAOAQAAAOgBAABAAAARgUAAAAAAADTyGbmAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFUWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI2LTA4LTMwPC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkRhdGE+eyZxdW90O2RvYyZxdW90OzomcXVvdDtEQUhKX0VjWFQ0RSZxdW90OywmcXVvdDt1c2VyJnF1b3Q7OiZxdW90O1VBRks1UmRsb2tVJnF1b3Q7LCZxdW90O2JyYW5kJnF1b3Q7OiZxdW90O0JBRks1VUJKWGpJJnF1b3Q7fTwvQXR0cmliOkRhdGE+CiAgICAgPEF0dHJpYjpFeHRJZD40MjY5NDY2ZS0wZDI3LTQwN2QtODc3NC0zZWMwNGUyZWY0ODY8L0F0dHJpYjpFeHRJZD4KICAgICA8QXR0cmliOkZiSWQ+NTI1MjY1OTE0MTc5NTgwPC9BdHRyaWI6RmJJZD4KICAgICA8QXR0cmliOlRvdWNoVHlwZT4yPC9BdHRyaWI6VG91Y2hUeXBlPgogICAgPC9yZGY6bGk+CiAgIDwvcmRmOlNlcT4KICA8L0F0dHJpYjpBZHM+CiA8L3JkZjpEZXNjcmlwdGlvbj4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyc+CiAgPGRjOnRpdGxlPgogICA8cmRmOkFsdD4KICAgIDxyZGY6bGkgeG1sOmxhbmc9J3gtZGVmYXVsdCc+SU5URUxMQVJLIGlzIGxpdmUuIGludGVsbGFyay5pbiAtIDI8L3JkZjpsaT4KICAgPC9yZGY6QWx0PgogIDwvZGM6dGl0bGU+CiA8L3JkZjpEZXNjcmlwdGlvbj4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOnBkZj0naHR0cDovL25zLmFkb2JlLmNvbS9wZGYvMS4zLyc+CiAgPHBkZjpBdXRob3I+SmFpIEFkaXR5YTwvcGRmOkF1dGhvcj4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgeG1sbnM6eG1wPSdodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvJz4KICA8eG1wOkNyZWF0b3JUb29sPkNhbnZhIGRvYz1EQUhKX0VjWFQ0RSB1c2VyPVVBRks1UmRsb2tVIGJyYW5kPUJBRks1VUJKWGpJPC94bXA6Q3JlYXRvclRvb2w+CiA8L3JkZjpEZXNjcmlwdGlvbj4KPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4KPD94cGFja2V0IGVuZD0ncic/PrKkU7cAACAASURBVHic7NexyVhXFoVR961gIpWhSHUYgypQqkTgHoTSmXzA0YP3f8d7rQouBzbc74//AgAAxPzx0Q8AAAD4f0IFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhArwyJ9//vkf4C3fvn376NEDvESoAI98+vTpD+Atnz9//ujRA7xEqACPCBV4k1ABdggV4BGhAm8SKsAOoQI8IlTgTUIF2CFUgEeECrxJqAA7hArwiFCBNwkVYIdQAR4RKvAmoQLsECrAI0IF3iRUgB1CBXhEqMCbhAqwQ6gAjwgVeJNQAXYIFeARoQJvEirADqECPCJU4E1CBdghVIBHhAq8SagAO4QK8IhQgTcJFWCHUAEeESrwJqEC7BAqwCNCBd4kVIAdQgV4RKjAm4QKsEOoAI8IFXiTUAF2CBXgEaECbxIqwA6hAjwiVOBNQgXYIVSAR4QKvEmoADuECvCIUIE3CRVgh1ABHhEq8CahAuwQKsAjQgXeJFSAHUIFeESowJuECrBDqACPCBV4k1ABdggV4BGhAm8SKsAOoQI8IlTgTUIF2CFUgEeECrxJqAA7hArwiFCBNwkVYIdQAR4RKvAmoQLsECrAI0IF3iRUgB1CBXhEqMCbhAqwQ6gAjwgVeJNQAXYIFeARoQJvEirADqECPCJU4E1CBdghVIBHhAq8SagAO4QK8IhQgTcJFWCHUAEeESrwJqEC7BAqwCNCBd4kVIAdQgV4RKjAm4QKsEOoAI8IFXiTUAF2CBXgEaECbxIqwA6hAjwiVOBNQgXYIVSAR4QKvEmoADuECvCIUIE3CRVgh1ABHhEq8CahAuwQKsAjP3/+/ItXfPny5aM/yf/o69evH32eFX///fdHjx7gJUIF4Ibv379/dI/8ox8/fnz0eQD4txEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANQgWAKUIF4AahAsAUoQJwg1ABYIpQAbhBqAAwRagA3CBUAJgiVABuECoATBEqADcIFQCmCBWAG4QKAFOECsANv379+qvq9+/fH30eAP5thAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECAADkCBUAACBHqAAAADlCBQAAyBEqAABAjlABAAByhAoAAJAjVAAAgByhAgAA5AgVAAAgR6gAAAA5QgUAAMgRKgAAQI5QAQAAcoQKAACQI1QAAIAcoQIAIK8s1gAAAkBJREFUAOQIFQAAIEeoAAAAOUIFAADIESoAAECOUAEAAHKECgAAkCNUAACAHKECwP/ar2MBAAAAgEH+1tPYURYBwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAO6ICAADsiAoAALAjKgAAwI6oAAAAOwHICkT3kwvyxQAAAABJRU5ErkJggg==">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --ink: #111111; --body: #374151; --muted: #6b7280; --muted-soft: #898989;
-      --hairline: #e5e7eb; --hairline-soft: #f3f4f6; --canvas: #ffffff;
-      --surface-soft: #f8f9fa; --surface-card: #f5f5f5;
-      --surface-dark: #101010; --on-dark: #ffffff; --on-dark-soft: #a1a1aa;
-      --success: #10b981; --violet: #8b5cf6; --emerald: #34d399;
+      --ink: #111111; --body: #27272a; --muted: #52525b; --faint: #a1a1aa;
+      --hairline: #e4e4e7; --soft: #f7f7f8; --canvas: #ffffff; --dark: #101010;
+      --ok: #15803d; --bad: #b91c1c;
     }
     html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', sans-serif; background: var(--canvas); color: var(--body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    /* One typeface, taken from the Thread wordmark: Inter Light. Headings, labels, nav and
+       buttons are set like the wordmark (uppercase, wide tracking); running text keeps the
+       same weight in normal case so it stays readable. */
+    body { font-family: 'Inter', sans-serif; font-weight: 400; background: var(--canvas); color: var(--body); line-height: 1.7; font-size: 15px; letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .brand-wordmark { font-family: 'Inter', sans-serif; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; line-height: 1; }
+    .caps { font-weight: 500; text-transform: uppercase; }
 
     /* NAV */
-    nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hairline-soft); height: 64px; }
-    .nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
-    .nav-logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-    .nav-links { display: flex; gap: 4px; }
-    .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 6px; }
-    .nav-links a:hover { color: var(--ink); background: var(--surface-soft); }
-    .nav-cta { display: flex; gap: 8px; align-items: center; }
-    .btn { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; border-radius: 8px; padding: 10px 20px; border: none; text-decoration: none; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline); height: 64px; }
+    .nav-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { color: var(--ink); text-decoration: none; }
+    .nav-logo .brand-wordmark { font-size: 18px; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { display: flex; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; font-family: inherit; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.22em; line-height: 1; cursor: pointer; border-radius: 2px; padding: 13px 22px; border: 1px solid var(--ink); text-decoration: none; transition: background .15s, color .15s; }
     .btn-primary { background: var(--ink); color: #fff; }
-    .btn-primary:hover { background: #242424; }
-    .btn-secondary { background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline); }
-    .btn-secondary:hover { background: var(--surface-soft); }
-    .btn-xl { padding: 14px 28px; font-size: 15px; border-radius: 10px; }
-    .btn-white { background: white; color: var(--ink); }
-    .btn-outline-white { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.2); }
-    .btn-outline-white:hover { background: rgba(255,255,255,0.08); }
+    .btn-primary:hover { background: #2a2a2a; }
+    .btn-secondary { background: transparent; color: var(--ink); }
+    .btn-secondary:hover { background: var(--soft); }
+    .btn-light { background: #fff; color: var(--ink); border-color: #fff; }
+    .btn-ghost-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+    .btn-ghost-light:hover { background: rgba(255,255,255,.08); }
+
+    /* TYPE SCALE (all uppercase, light, tracked like the wordmark) */
+    .label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.35em; color: var(--muted); margin-bottom: 20px; }
+    h1 { font-weight: 600; font-size: 54px; line-height: 1.08; letter-spacing: -0.035em; color: var(--ink); margin-bottom: 24px; }
+    h2 { font-weight: 600; font-size: 34px; line-height: 1.15; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 16px; }
+    h3 { font-weight: 600; text-transform: uppercase; font-size: 12px; line-height: 1.5; letter-spacing: 0.24em; color: var(--ink); margin-bottom: 12px; }
+    .lead { font-size: 17px; font-weight: 400; color: var(--muted); max-width: 520px; margin-bottom: 32px; }
+    .section-sub { font-size: 16px; color: var(--muted); max-width: 580px; }
+    section { padding: 96px 0; }
+    .section-head { margin-bottom: 56px; }
 
     /* HERO */
-    .hero { padding: 96px 0 80px; }
-    .hero-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
-    .hero-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--violet); background: #f3f0ff; border-radius: 9999px; padding: 4px 12px; margin-bottom: 24px; }
-    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--violet); display: inline-block; }
-    .hero h1 { font-size: 56px; font-weight: 700; line-height: 1.06; letter-spacing: -2px; color: var(--ink); margin-bottom: 24px; }
-    .hero h1 em { font-style: normal; color: var(--violet); }
-    .hero-sub { font-size: 18px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; max-width: 480px; }
-    /* Agent CTA block - primary, above web UI CTA */
-    .hero-agent-cta { background: #0f0f0f; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 16px; border: 1px solid #2a2a2a; }
-    .hero-agent-cta-icon { width: 40px; height: 40px; border-radius: 10px; background: #1a1a1a; border: 1px solid #333; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
-    .hero-agent-cta-text { flex: 1; min-width: 0; }
-    .hero-agent-cta-label { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #6b7280; margin-bottom: 2px; }
-    .hero-agent-cta-title { font-size: 14px; font-weight: 600; color: #fff; }
-    .hero-agent-cta-sub { font-size: 12px; color: #6b7280; margin-top: 1px; }
-    .hero-agent-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #fff; background: #7c3aed; border-radius: 8px; padding: 9px 16px; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
-    .hero-agent-btn:hover { background: #6d28d9; }
-    .hero-divider { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-    .hero-divider-line { flex: 1; height: 1px; background: var(--hairline); }
-    .hero-divider-text { font-size: 11px; color: var(--muted-soft); font-weight: 500; }
-    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
-    .hero-proof { display: flex; align-items: center; gap: 12px; }
-    .hero-avatars { display: flex; }
-    .hero-avatars span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid white; margin-left: -8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: white; }
-    .hero-avatars span:first-child { margin-left: 0; }
-    .hero-proof-text { font-size: 13px; color: var(--muted); }
-    .hero-proof-text strong { color: var(--ink); }
+    .hero { padding: 88px 0 80px; }
+    .hero-inner { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-note { margin-top: 20px; font-size: 12px; color: var(--faint); letter-spacing: 0.04em; }
 
-    /* MOCKUP */
-    .hero-mockup { background: var(--surface-card); border-radius: 16px; padding: 20px; border: 1px solid var(--hairline); box-shadow: 0 4px 32px rgba(0,0,0,0.08); }
-    .mockup-topbar { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
-    .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
-    .mockup-dot.r { background: #ff5f57; } .mockup-dot.y { background: #ffbd2e; } .mockup-dot.g { background: #28c840; }
-    .mockup-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 8px; }
-    .mockup-chat { display: flex; flex-direction: column; gap: 12px; }
-    .msg { max-width: 90%; font-size: 13px; line-height: 1.5; padding: 10px 14px; border-radius: 12px; }
-    .msg-user { background: var(--ink); color: white; align-self: flex-end; border-radius: 12px 12px 2px 12px; }
-    .msg-ai { background: white; color: var(--body); align-self: flex-start; border: 1px solid var(--hairline); border-radius: 12px 12px 12px 2px; }
-    .msg-ai-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--violet); }
-    .ai-label { font-size: 10px; font-weight: 600; color: var(--violet); text-transform: uppercase; letter-spacing: 0.5px; }
-    .msg-sources { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .src { font-size: 11px; padding: 2px 8px; border-radius: 9999px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
-    .src-gmail { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .src-notion { background: #f8f9fa; color: var(--ink); border: 1px solid var(--hairline); }
-    .src-slack { background: #fdf4ff; color: #7c3aed; border: 1px solid #e9d5ff; }
-    .src-drive { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .mockup-connected { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .conn-label { font-size: 11px; color: var(--muted-soft); font-weight: 500; }
-    .conn-chip { font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 500; background: white; border: 1px solid var(--hairline); color: var(--ink); display: flex; align-items: center; gap: 5px; }
-    .conn-chip svg { flex-shrink: 0; }
+    /* EXAMPLE CARD */
+    .example { border: 1px solid var(--hairline); border-radius: 4px; background: var(--soft); padding: 24px; }
+    .example-tag { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3em; color: var(--faint); margin-bottom: 18px; }
+    .q { background: var(--ink); color: #fff; padding: 11px 16px; font-size: 13px; border-radius: 2px; margin-bottom: 14px; max-width: 88%; margin-left: auto; }
+    .a { background: #fff; border: 1px solid var(--hairline); padding: 16px 18px; font-size: 13px; border-radius: 2px; }
+    .a .brand-wordmark { font-size: 10px; color: var(--muted); display: block; margin-bottom: 10px; letter-spacing: 0.3em; }
+    .timeline { margin-top: 14px; border-top: 1px solid var(--hairline); padding-top: 12px; display: grid; gap: 6px; font-size: 12px; }
+    .tl { display: flex; justify-content: space-between; gap: 12px; }
+    .tl .v { color: var(--ink); font-weight: 600; } .tl .s { text-transform: uppercase; letter-spacing: 0.2em; font-size: 10px; font-weight: 600; }
+    .tl.now .s { color: var(--ok); } .tl.old { color: var(--faint); } .tl.old .v { color: var(--faint); text-decoration: line-through; }
+    .srcs { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .src { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.18em; border: 1px solid var(--hairline); padding: 4px 9px; border-radius: 2px; color: var(--muted); }
 
-    /* MARQUEE LOGOS */
-    .logos-strip { padding: 32px 0; background: var(--surface-soft); border-top: 1px solid var(--hairline-soft); border-bottom: 1px solid var(--hairline-soft); overflow: hidden; }
-    .logos-label { text-align: center; font-size: 12px; color: var(--muted-soft); font-weight: 500; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.6px; }
-    .marquee-wrap { overflow: hidden; mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent); }
-    .marquee-track { display: flex; gap: 48px; width: max-content; animation: marquee 28s linear infinite; }
-    .marquee-track:hover { animation-play-state: paused; }
-    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    .logo-item { display: flex; align-items: center; gap: 10px; white-space: nowrap; flex-shrink: 0; }
-    .logo-item svg { height: 22px; width: auto; flex-shrink: 0; }
-    .logo-item span { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: -0.2px; }
-
-    /* SECTIONS */
-    section { padding: 96px 0; }
-    .section-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--violet); margin-bottom: 16px; }
-    .section-title { font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -1.5px; color: var(--ink); margin-bottom: 16px; }
-    .section-sub { font-size: 17px; color: var(--muted); line-height: 1.6; max-width: 560px; }
-    .section-head { margin-bottom: 64px; }
-
-    /* PROBLEM */
-    .problem { background: var(--surface-soft); }
-    .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .problem-card { background: white; border-radius: 12px; padding: 32px; border: 1px solid var(--hairline); position: relative; overflow: hidden; }
-    .problem-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #ef4444, #f59e0b); }
-    .prob-icon { width: 40px; height: 40px; border-radius: 10px; background: #fef2f2; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
-    .problem-card h3 { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 10px; letter-spacing: -0.3px; }
-    .problem-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
-    /* revamped problem card internals */
-    .prob-icon-wrap { width: 44px; height: 44px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--hairline); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--ink); flex-shrink: 0; }
-    .prob-illustration { border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--hairline); overflow: hidden; margin-bottom: 20px; padding: 8px; }
-    .prob-content h3 { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 10px; letter-spacing: -0.2px; line-height: 1.3; }
-    .prob-content p { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 16px; }
-    .prob-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); background: var(--hairline-soft); border-radius: 6px; padding: 3px 9px; }
-
-    /* HOW */
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; position: relative; }
-    .steps::before { content: ''; position: absolute; top: 40px; left: calc(16.5% + 40px); right: calc(16.5% + 40px); height: 1px; background: var(--hairline); }
-    .step { text-align: center; position: relative; z-index: 1; }
-    .step-num { width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: white; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
-    .step h3 { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 10px; letter-spacing: -0.3px; }
-    .step p { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 260px; margin: 0 auto; }
+    /* STEPS */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--hairline); }
+    .step { padding: 36px 32px; border-right: 1px solid var(--hairline); }
+    .step:last-child { border-right: none; }
+    .step-num { font-size: 12px; font-weight: 600; letter-spacing: 0.3em; color: var(--faint); margin-bottom: 20px; }
+    .step p { font-size: 14px; color: var(--muted); }
 
     /* FEATURES */
-    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .feat-card { background: var(--surface-card); border-radius: 16px; overflow: hidden; transition: transform 0.15s, box-shadow 0.15s; border: 1px solid var(--hairline); }
-    .feat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.10); }
-    .feat-visual { width: 100%; height: 180px; overflow: hidden; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; justify-content: center; }
-    .feat-visual svg { width: 100%; height: 100%; }
-    .feat-body { padding: 24px 28px 28px; }
-    .feat-card h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 8px; letter-spacing: -0.3px; }
-    .feat-card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
-    .feat-tag { display: inline-block; font-size: 11px; font-weight: 600; margin-top: 14px; padding: 3px 10px; border-radius: 9999px; }
+    .grey { background: var(--soft); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+    .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .feat { background: #fff; border: 1px solid var(--hairline); padding: 32px; border-radius: 2px; }
+    .feat p { font-size: 14px; color: var(--muted); }
 
-    /* SAVINGS */
-    .savings { background: var(--surface-soft); }
-    .savings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
-    .savings-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    .stat-card { background: white; border-radius: 12px; padding: 28px 24px; border: 1px solid var(--hairline); text-align: center; }
-    .stat-num { font-size: 40px; font-weight: 700; letter-spacing: -2px; color: var(--ink); line-height: 1; margin-bottom: 8px; }
-    .stat-label { font-size: 13px; color: var(--muted); line-height: 1.4; }
-    .savings-list { display: flex; flex-direction: column; gap: 20px; }
-    .savings-item { display: flex; gap: 16px; }
-    .savings-check { width: 24px; height: 24px; border-radius: 50%; background: #d1fae5; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-    .savings-item h4 { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
-    .savings-item p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+    /* RESULTS */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .stat { border: 1px solid var(--hairline); padding: 28px 24px; border-radius: 2px; background: #fff; }
+    .stat-num { font-size: 36px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink); line-height: 1; margin-bottom: 12px; }
+    .stat-label { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .order { width: 100%; border-collapse: collapse; margin: 8px 0 20px; font-size: 13px; background: #fff; border: 1px solid var(--hairline); }
+    .order th { text-align: left; font-weight: 600; text-transform: uppercase; font-size: 10px; letter-spacing: 0.22em; color: var(--muted); padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+    .order td { font-weight: 500; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+    .order tr:last-child td { border-bottom: none; }
+    .bad { color: var(--bad); } .good { color: var(--ok); }
+    .caveat { font-size: 13px; color: var(--muted); max-width: 760px; }
+    .caveat a, .faq-a a, .footer-col a { color: inherit; }
 
-    /* INTEGRATIONS */
-    .int-scroll-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
-    .int-scroll-wrap::-webkit-scrollbar { height: 4px; }
-    .int-scroll-wrap::-webkit-scrollbar-track { background: var(--hairline-soft); border-radius: 2px; }
-    .int-scroll-wrap::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 2px; }
-    .int-grid { display: grid; grid-template-columns: repeat(6, minmax(160px, 1fr)); gap: 12px; min-width: 1000px; }
-    .int-card { background: var(--surface-card); border-radius: 12px; padding: 20px 16px; text-align: center; border: 1px solid transparent; transition: border-color 0.15s, box-shadow 0.15s; }
-    .int-card:hover { border-color: var(--hairline); box-shadow: 0 2px 8px rgba(0,0,0,0.06); background: white; }
-    .int-card .int-logo { height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
-    .int-card .int-logo svg, .int-card .int-logo img { height: 32px; width: auto; }
-    .int-card .int-name { font-size: 12px; font-weight: 500; color: var(--muted); }
-    .int-more { grid-column: span 2; background: var(--ink); border-radius: 12px; padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-    .int-more .count { font-size: 28px; font-weight: 700; color: white; letter-spacing: -1px; }
-    .int-more .label { font-size: 12px; color: #a1a1aa; }
+    /* PRIVACY */
+    .privacy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 48px; }
+    .priv h3 { margin-bottom: 8px; } .priv p { font-size: 14px; color: var(--muted); }
 
-    /* SECURITY */
-    .security-split { display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; overflow: hidden; border: 1px solid var(--hairline); }
-    .sec-dark { background: var(--surface-dark); padding: 56px 48px; }
-    .sec-dark .section-label { color: var(--emerald); }
-    .sec-dark .section-title { color: white; font-size: 32px; }
-    .sec-dark .section-sub { color: var(--on-dark-soft); max-width: none; margin-bottom: 32px; }
-    .sec-light { background: var(--surface-card); padding: 56px 48px; }
-    .sec-points { display: flex; flex-direction: column; gap: 24px; }
-    .sec-pt { display: flex; gap: 16px; }
-    .sec-pt-icon { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .sec-pt-icon.dark { background: #1a1a1a; }
-    .sec-pt-icon.light { background: white; border: 1px solid var(--hairline); }
-    .sec-pt-icon svg { width: 18px; height: 18px; }
-    .sec-pt h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-    .sec-dark .sec-pt h4 { color: white; }
-    .sec-dark .sec-pt p { color: var(--on-dark-soft); font-size: 13px; line-height: 1.5; }
-    .sec-light .sec-pt h4 { color: var(--ink); }
-    .sec-light .sec-pt p { color: var(--muted); font-size: 13px; line-height: 1.5; }
-
-    /* PRICING */
-    .pricing { background: var(--surface-soft); }
-    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .price-card { background: white; border-radius: 12px; padding: 32px; border: 1px solid var(--hairline); position: relative; }
-    .price-card.featured { background: var(--surface-dark); border-color: transparent; }
-    .price-badge { position: absolute; top: -1px; right: 24px; font-size: 11px; font-weight: 600; background: var(--violet); color: white; padding: 4px 12px; border-radius: 0 0 8px 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .price-plan { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .price-card.featured .price-plan { color: var(--on-dark-soft); }
-    .price-amount { font-size: 40px; font-weight: 700; letter-spacing: -2px; color: var(--ink); line-height: 1; margin-bottom: 4px; }
-    .price-card.featured .price-amount { color: white; }
-    .price-period { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
-    .price-card.featured .price-period { color: var(--on-dark-soft); }
-    .price-desc { font-size: 14px; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
-    .price-card.featured .price-desc { color: var(--on-dark-soft); }
-    .price-features { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
-    .pf { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--body); }
-    .price-card.featured .pf { color: var(--on-dark-soft); }
-    .pf-check { flex-shrink: 0; color: var(--success); font-size: 15px; }
-    .price-card.featured .pf-check { color: var(--emerald); }
-
-    /* FAQ accordion */
-    .faq { background: var(--canvas); }
-    .faq-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--hairline); border-radius: 14px; overflow: hidden; }
+    /* FAQ */
+    .faq-list { border: 1px solid var(--hairline); max-width: 780px; margin: 0 auto; }
     .faq-item { border-bottom: 1px solid var(--hairline); }
     .faq-item:last-child { border-bottom: none; }
-    .faq-btn { width: 100%; background: none; border: none; text-align: left; padding: 22px 28px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: inherit; }
-    .faq-btn:hover { background: var(--surface-soft); }
-    .faq-q { font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.2px; line-height: 1.4; }
-    .faq-chevron { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-card); display: flex; align-items: center; justify-content: center; transition: transform 0.22s ease, background 0.15s; }
-    .faq-chevron svg { width: 10px; height: 10px; stroke: var(--muted); transition: stroke 0.15s; }
-    .faq-item.open .faq-chevron { transform: rotate(180deg); background: var(--ink); }
-    .faq-item.open .faq-chevron svg { stroke: #fff; }
+    .faq-btn { width: 100%; background: none; border: none; text-align: left; padding: 22px 26px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: inherit; }
+    .faq-btn:hover { background: var(--soft); }
+    .faq-q { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.18em; color: var(--ink); line-height: 1.6; }
+    .faq-sign { font-size: 20px; font-weight: 500; color: var(--muted); transition: transform .2s; flex-shrink: 0; }
+    .faq-item.open .faq-sign { transform: rotate(45deg); }
     .faq-body { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
-    .faq-body-inner { padding: 0 28px 22px; }
-    .faq-a { font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .faq-body-inner { padding: 0 26px 24px; }
+    .faq-a { font-size: 14px; color: var(--muted); }
+    .faq-a + .faq-a { margin-top: 10px; }
 
-    /* CTA */
-    .cta-band { margin: 0 24px 96px; border-radius: 16px; background: var(--surface-dark); padding: 80px 64px; text-align: center; }
-    .cta-band h2 { font-size: 44px; font-weight: 700; letter-spacing: -1.5px; color: white; margin-bottom: 16px; }
-    .cta-band p { font-size: 17px; color: var(--on-dark-soft); margin-bottom: 36px; }
-    .cta-actions { display: flex; gap: 12px; justify-content: center; }
+    /* CTA + FOOTER */
+    .cta-band { margin: 0 24px 96px; background: var(--dark); padding: 72px 48px; text-align: center; border-radius: 2px; }
+    .cta-band h2 { color: #fff; margin-bottom: 14px; }
+    .cta-band p { color: #a1a1aa; margin-bottom: 32px; }
+    .cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    footer { background: var(--dark); padding: 56px 0 36px; }
+    .footer-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; margin-bottom: 40px; }
+    .footer-logo { color: #fff; text-decoration: none; display: inline-block; margin-bottom: 14px; }
+    .footer-logo .brand-wordmark { font-size: 16px; }
+    .footer-tagline { font-size: 13px; color: #a1a1aa; max-width: 320px; }
+    .footer-col h4 { font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3em; color: #fff; margin-bottom: 14px; }
+    .footer-col ul { list-style: none; display: grid; gap: 10px; }
+    .footer-col a { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em; color: #a1a1aa; text-decoration: none; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid #222; padding-top: 24px; font-size: 12px; color: #71717a; }
 
-    /* FOOTER */
-    footer { background: var(--surface-dark); padding: 64px 0 40px; border-top: 1px solid #1f1f1f; }
-    .footer-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    .footer-top { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; margin-bottom: 56px; }
-    .footer-logo { display: flex; align-items: center; gap: 8px; color: white; text-decoration: none; margin-bottom: 16px; }
-    .footer-tagline { font-size: 14px; color: var(--on-dark-soft); line-height: 1.6; max-width: 260px; }
-    .footer-col h4 { font-size: 12px; font-weight: 600; color: white; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .footer-col ul li a { font-size: 14px; color: var(--on-dark-soft); text-decoration: none; }
-    .footer-col ul li a:hover { color: white; }
-    .footer-bottom { border-top: 1px solid #1f1f1f; padding-top: 32px; display: flex; justify-content: space-between; align-items: center; }
-    .footer-copy { font-size: 13px; color: #555; }
-    .footer-links { display: flex; gap: 24px; }
-    .footer-links a { font-size: 13px; color: #555; text-decoration: none; }
-
-    /* RESPONSIVE */
-    @media (max-width: 1024px) {
-      .hero-inner { grid-template-columns: 1fr; gap: 48px; }
-      .hero h1 { font-size: 44px; }
-      .features-grid { grid-template-columns: repeat(2, 1fr); }
-      .security-split { grid-template-columns: 1fr; }
-      .footer-top { grid-template-columns: 1fr; gap: 32px; }
-    }
-    @media (max-width: 768px) {
-      .hero { padding: 64px 0 56px; }
-      .hero h1 { font-size: 36px; letter-spacing: -1.5px; }
-      .section-title { font-size: 30px; }
-      .problem-grid, .steps, .features-grid, .savings-grid, .pricing-grid, .faq-grid { grid-template-columns: 1fr; }
-      .steps::before { display: none; }
+    @media (max-width: 960px) {
+      .hero-inner, .features, .privacy { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; } .step { border-right: none; border-bottom: 1px solid var(--hairline); } .step:last-child { border-bottom: none; }
+      h1 { font-size: 38px; } h2 { font-size: 28px; }
       .nav-links { display: none; }
-      .cta-band { margin: 0 16px 64px; padding: 56px 32px; }
-      .cta-band h2 { font-size: 32px; }
-      .cta-actions { flex-direction: column; align-items: center; }
       .footer-top { grid-template-columns: 1fr; }
-      .footer-bottom { flex-direction: column; gap: 16px; }
     }
-  .brand-wordmark{font-family:'Inter',sans-serif;font-weight:300;letter-spacing:0.35em;text-transform:uppercase;line-height:1;}
-.nav-logo .brand-wordmark{font-size:18px;color:var(--ink,#111);}
-.footer-logo .brand-wordmark{font-size:16px;color:inherit;}
-.ai-label.brand-wordmark{font-size:13px;letter-spacing:0.2em;}</style>
+    @media (max-width: 960px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } .cta-band { padding: 56px 24px; } }
+  </style>
 </head>
 <body>
 
-<!-- SVG DEFS (logos used inline) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <!-- Gmail -->
-    <symbol id="logo-gmail" viewBox="0 0 24 24">
-      <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z" fill="#EA4335"/>
-    </symbol>
-    <!-- Slack -->
-    <symbol id="logo-slack" viewBox="0 0 24 24">
-      <path d="M5.042 15.165a2.528 2.528 0 01-2.52 2.523A2.528 2.528 0 010 15.165a2.527 2.527 0 012.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 012.521-2.52 2.527 2.527 0 012.521 2.52v6.313A2.528 2.528 0 018.834 24a2.528 2.528 0 01-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 01-2.521-2.52A2.528 2.528 0 018.834 0a2.527 2.527 0 012.521 2.522v2.52H8.834zm0 1.271a2.527 2.527 0 012.521 2.521 2.527 2.527 0 01-2.521 2.521H2.522A2.528 2.528 0 010 8.834a2.528 2.528 0 012.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 012.522-2.521A2.528 2.528 0 0124 8.834a2.527 2.527 0 01-2.522 2.521h-2.522V8.834zm-1.268 0a2.527 2.527 0 01-2.523 2.521 2.526 2.526 0 01-2.52-2.521V2.522A2.527 2.527 0 0115.165 0a2.528 2.528 0 012.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 012.523 2.522A2.528 2.528 0 0115.165 24a2.527 2.527 0 01-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 01-2.52-2.523 2.526 2.526 0 012.52-2.52h6.313A2.527 2.527 0 0124 15.165a2.528 2.528 0 01-2.522 2.523h-6.313z" fill="#E01E5A"/>
-    </symbol>
-    <!-- Notion (N wordmark simplified) -->
-    <symbol id="logo-notion" viewBox="0 0 24 24">
-      <path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466l1.823 1.447zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.934zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.14c-.093-.514.28-.887.747-.933l3.222-.187z" fill="#000"/>
-    </symbol>
-    <!-- Google Drive -->
-    <symbol id="logo-gdrive" viewBox="0 0 24 24">
-      <path d="M4.433 22.396L1.019 16.498 7.852 4.7l3.414 5.898L4.433 22.396zm6.052-6.765H1.019l3.414 5.898h9.22l-3.168-5.898zM12 4.7L8.587 10.6 12 16.498l3.413-5.898L12 4.7zm1.781 11.932l-3.168 5.898h9.22l3.414-5.898h-9.466z" fill="#4285F4"/>
-    </symbol>
-    <!-- GitHub -->
-    <symbol id="logo-github" viewBox="0 0 24 24">
-      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="#181717"/>
-    </symbol>
-    <!-- Linear -->
-    <symbol id="logo-linear" viewBox="0 0 24 24">
-      <path d="M0 12.498L11.498 24l.002-5.53L5.528 12.5 0 12.498zM0 9.977l2.225 2.226 9.275.001V2.928L9.273.701 0 9.977zm13.5 13.5L24 13.5l-2.223-2.222H11.5v9.977l2 2.222zM24 10.502L13.5 0l-2 2.222v9.276h9.277L24 10.502z" fill="#5E6AD2"/>
-    </symbol>
-    <!-- Jira -->
-    <symbol id="logo-jira" viewBox="0 0 24 24">
-      <path d="M11.571 11.513H0a5.218 5.218 0 005.2 5.2h2.105v2.012A5.218 5.218 0 0012.508 24V12.518a1.005 1.005 0 00-1.005-1.005H11.571zM12.508 5.756H1.02a5.218 5.218 0 005.2 5.2h2.104v2.012A5.218 5.218 0 0013.526 18.2V6.761a1.005 1.005 0 00-.937-1.005H12.508zM13.446 0H1.957a5.218 5.218 0 005.2 5.2h2.104v2.012A5.218 5.218 0 0014.463 12.444V1.005A1.005 1.005 0 0013.446 0H13.446z" fill="#0052CC"/>
-    </symbol>
-    <!-- HubSpot -->
-    <symbol id="logo-hubspot" viewBox="0 0 24 24">
-      <path d="M18.164 7.93V5.084a1.56 1.56 0 00.898-1.407V3.64a1.56 1.56 0 00-1.557-1.557h-.037a1.56 1.56 0 00-1.557 1.557v.037a1.56 1.56 0 00.898 1.407V7.93a4.42 4.42 0 00-2.088.898L7.08 3.04a1.747 1.747 0 10-.924.924l7.556 5.27a4.432 4.432 0 00-.573 2.16 4.463 4.463 0 004.46 4.46 4.463 4.463 0 004.46-4.46 4.463 4.463 0 00-3.895-4.463zM17.62 14.85a2.46 2.46 0 110-4.92 2.46 2.46 0 010 4.92zM9.32 12.394a4.432 4.432 0 00-.573-2.16l-1.12.78a2.443 2.443 0 01.315 1.18 2.46 2.46 0 01-2.46 2.46 2.46 2.46 0 01-2.46-2.46 2.46 2.46 0 012.46-2.46c.29 0 .568.05.83.14l1.092-.762A4.463 4.463 0 005.48 8.93a4.463 4.463 0 00-4.46 4.464 4.463 4.463 0 004.46 4.46 4.463 4.463 0 004.46-4.46h-.62z" fill="#FF7A59"/>
-    </symbol>
-    <!-- Asana -->
-    <symbol id="logo-asana" viewBox="0 0 24 24">
-      <path d="M19.003 12.93a4.997 4.997 0 100 9.994 4.997 4.997 0 000-9.994zM5 12.93a4.997 4.997 0 100 9.994A4.997 4.997 0 005 12.93zm7-9.854a4.997 4.997 0 100 9.993 4.997 4.997 0 000-9.993z" fill="#F06A6A"/>
-    </symbol>
-    <!-- Microsoft Teams -->
-    <symbol id="logo-teams" viewBox="0 0 24 24">
-      <path d="M20.625 5.25h-5.5v9a3.375 3.375 0 01-3.375 3.375h-4.5A3.375 3.375 0 014 17.25V8.625H3.375A3.375 3.375 0 000 12v6.75A3.375 3.375 0 003.375 22.125h13.5A3.375 3.375 0 0020.25 18.75v-.375h.375A3.375 3.375 0 0024 15V8.625A3.375 3.375 0 0020.625 5.25zM11.25 1.875A3.375 3.375 0 108.625 5.25h2.625V1.875zM14.625 5.25H8.25A3.375 3.375 0 015.25 8.625v8.625A2.625 2.625 0 007.875 19.5h3.75a2.625 2.625 0 002.625-2.625V8.25l.375-3z" fill="#5059C9"/>
-    </symbol>
-    <!-- Google Calendar -->
-    <symbol id="logo-gcal" viewBox="0 0 24 24">
-      <path d="M18 0H6L0 6v12l6 6h12l6-6V6L18 0zm-6 19.5A7.5 7.5 0 1112 4.5a7.5 7.5 0 010 15zm1.5-7.5v-3h-3v3h-3v3h3v3h3v-3h3v-3h-3z" fill="#4285F4"/>
-    </symbol>
-    <!-- Salesforce -->
-    <symbol id="logo-salesforce" viewBox="0 0 24 24">
-      <path d="M10.06 4.79A5.44 5.44 0 0114.34 3a5.51 5.51 0 015.2 3.64A4.07 4.07 0 0121 6.51a4.13 4.13 0 01.44 8.23l-.44 0H5.25a3.75 3.75 0 01-.66-7.45 4.82 4.82 0 015.47-2.5z" fill="#00A1E0"/>
-    </symbol>
-    <!-- Confluence -->
-    <symbol id="logo-confluence" viewBox="0 0 24 24">
-      <path d="M.9 17.4c-.3.5-.2 1.1.3 1.4l4.7 2.8c.5.3 1.1.1 1.4-.4 1.2-2 2.7-3.5 5.7-3.5s4.5 1.5 5.7 3.5c.3.5.9.7 1.4.4l4.7-2.8c.5-.3.6-.9.3-1.4C22.6 13.5 19.1 12 12 12S1.4 13.5.9 17.4zm22.2-10.8c.3-.5.2-1.1-.3-1.4l-4.7-2.8c-.5-.3-1.1-.1-1.4.4C15.5 4.8 14 6.3 11 6.3S6.5 4.8 5.3 2.8c-.3-.5-.9-.7-1.4-.4L.2 5.2c-.5.3-.6.9-.3 1.4C1.4 10.5 4.9 12 12 12s10.6-1.5 11.1-5.4z" fill="#2684FF"/>
-    </symbol>
-    <!-- Dropbox -->
-    <symbol id="logo-dropbox" viewBox="0 0 24 24">
-      <path d="M6 1.5L0 5.25l6 3.75 6-3.75L6 1.5zm12 0l-6 3.75 6 3.75 6-3.75L18 1.5zM0 12.75l6 3.75 6-3.75-6-3.75L0 12.75zm18-3.75l-6 3.75 6 3.75 6-3.75-6-3.75zM6 17.625L12 21.375l6-3.75-6-3.75-6 3.75z" fill="#0061FF"/>
-    </symbol>
-    <!-- Airtable -->
-    <symbol id="logo-airtable" viewBox="0 0 24 24">
-      <path d="M11.984 0L0 4.367v.603l11.984 4.367L24 4.97V4.367L11.984 0zM0 9.266v9.471l10.67 5.168V14.43L0 9.266zm13.33 5.166v9.476L24 18.737V9.266L13.33 14.432z" fill="#FCB400"/>
-    </symbol>
-    <!-- Checkmark for savings -->
-    <symbol id="icon-check" viewBox="0 0 16 16">
-      <path d="M13.25 4.75L6.5 11.5l-3.75-3.75" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-  </defs>
-</svg>
-
-<!-- NAV -->
 <nav>
   <div class="nav-inner">
     <a href="#" class="nav-logo"><span class="brand-wordmark">Thread</span></a>
     <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#integrations">Integrations</a>
-      <a href="#pricing">Pricing</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
     </div>
     <div class="nav-cta">
       <a href="/app" class="btn btn-secondary">Sign in</a>
-      <a href="/app" class="btn btn-primary">Get started free →</a>
+      <a href="/app" class="btn btn-primary">Open the app</a>
     </div>
   </div>
 </nav>
 
-<!-- HERO -->
 <section class="hero">
-  <div class="hero-inner">
+  <div class="container hero-inner">
     <div>
-      <div class="hero-badge"><span class="hero-badge-dot"></span>Agent-Native Company Memory</div>
-      <h1>Your AI agent,<br/>finally knows your<br/><em>company</em></h1>
-      <p class="hero-sub">Thread gives your AI agent company memory - facts from every tool your team uses, retrieved and cited automatically on every prompt.</p>
-
-      <div class="hero-actions" style="margin-bottom:28px;">
-        <a href="/app" class="btn btn-primary btn-xl">Get started free →</a>
-        <a href="#agent-setup" class="btn btn-secondary btn-xl">See MCP setup</a>
+      <div class="label">AI memory for teams</div>
+      <h1>Ask what your team knows.<br/>Get the answer<br/>and its history.</h1>
+      <p class="lead">Thread reads your Gmail, GitHub and Google Calendar, turns them into cited facts, and keeps what changed, so you can ask what is true now and what was true before.</p>
+      <div class="hero-actions">
+        <a href="/app" class="btn btn-primary">Open the app</a>
+        <a href="https://github.com/JaiAdithya2004/Thread-AI" class="btn btn-secondary">View on GitHub</a>
       </div>
-      <div class="hero-proof">
-        <div class="hero-avatars">
-          <span style="background:#8b5cf6">JA</span>
-          <span style="background:#10b981">MK</span>
-          <span style="background:#f59e0b">SR</span>
-          <span style="background:#3b82f6">TN</span>
-        </div>
-        <p class="hero-proof-text"><strong>500+ teams</strong> search smarter with Thread</p>
-      </div>
+      <p class="hero-note">An open portfolio project. No payment, no plans.</p>
     </div>
-    <div class="hero-mockup">
-      <div class="mockup-topbar">
-        <div class="mockup-dot r"></div><div class="mockup-dot y"></div><div class="mockup-dot g"></div>
-        <div class="mockup-title">Thread - Company Brain</div>
-      </div>
-      <div class="mockup-chat">
-        <div class="msg msg-user">What did the client say about the pricing changes last week?</div>
-        <div class="msg msg-ai">
-          <div class="msg-ai-header"><div class="ai-dot"></div><span class="ai-label brand-wordmark">Thread</span></div>
-          Sarah from Acme Corp mentioned in Tuesday's email she's comfortable with the new pricing if it includes premium support. The thread references a Notion doc where final terms were drafted.
-          <div class="msg-sources">
-            <span class="src src-gmail"><svg width="10" height="10" viewBox="0 0 24 24"><use href="#logo-gmail"/></svg>Gmail · 3 emails</span>
-            <span class="src src-notion"><svg width="10" height="10" viewBox="0 0 24 24"><use href="#logo-notion"/></svg>Notion · 1 doc</span>
-            <span class="src src-slack"><svg width="10" height="10" viewBox="0 0 24 24"><use href="#logo-slack"/></svg>#deals · 2 msgs</span>
-          </div>
+
+    <div class="example">
+      <div class="example-tag">Example from the benchmark corpus</div>
+      <div class="q">What is the current monthly price of the Pro plan?</div>
+      <div class="a">
+        <span class="brand-wordmark">Thread</span>
+        The Pro plan is now $35 per month.
+        <div class="timeline">
+          <div class="tl now"><span class="v">$35 per month</span><span class="s">Current</span></div>
+          <div class="tl old"><span class="v">$29 per month</span><span class="s">Replaced</span></div>
+          <div class="tl old"><span class="v">$20 per month</span><span class="s">Replaced</span></div>
         </div>
-        <div class="msg msg-user">Summarize our Q3 product roadmap decisions</div>
-        <div class="msg msg-ai">
-          <div class="msg-ai-header"><div class="ai-dot"></div><span class="ai-label brand-wordmark">Thread</span></div>
-          Your Q3 roadmap shows: (1) Ship mobile app by Aug 15, (2) Migrate to new auth system, (3) Launch team analytics dashboard - sourced from Drive, Linear, and Notion.
-          <div class="msg-sources">
-            <span class="src src-drive"><svg width="10" height="10" viewBox="0 0 24 24"><use href="#logo-gdrive"/></svg>Drive · 1 doc</span>
-            <span class="src src-notion"><svg width="10" height="10" viewBox="0 0 24 24"><use href="#logo-notion"/></svg>Notion · 2 pages</span>
-          </div>
-        </div>
-      </div>
-      <div class="mockup-connected">
-        <span class="conn-label">Connected to:</span>
-        <span class="conn-chip"><svg width="12" height="12" viewBox="0 0 24 24"><use href="#logo-gmail"/></svg>Gmail</span>
-        <span class="conn-chip"><svg width="12" height="12" viewBox="0 0 24 24"><use href="#logo-slack"/></svg>Slack</span>
-        <span class="conn-chip"><svg width="12" height="12" viewBox="0 0 24 24"><use href="#logo-notion"/></svg>Notion</span>
-        <span class="conn-chip"><svg width="12" height="12" viewBox="0 0 24 24"><use href="#logo-gdrive"/></svg>Drive</span>
-        <span class="conn-chip">+ 996 more</span>
+        <div class="srcs"><span class="src">Cited fact</span><span class="src">Source linked</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SCROLLING LOGOS -->
-<div class="logos-strip">
-  <p class="logos-label">Works with the tools your team already uses</p>
-  <div class="marquee-wrap">
-    <div class="marquee-track">
-      <!-- First set -->
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-gmail"/></svg><span>Gmail</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-slack"/></svg><span>Slack</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-notion"/></svg><span>Notion</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-gdrive"/></svg><span>Google Drive</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-github"/></svg><span>GitHub</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-linear"/></svg><span>Linear</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-jira"/></svg><span>Jira</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-hubspot"/></svg><span>HubSpot</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-teams"/></svg><span>Microsoft Teams</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-gcal"/></svg><span>Google Calendar</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-asana"/></svg><span>Asana</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-confluence"/></svg><span>Confluence</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-dropbox"/></svg><span>Dropbox</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-salesforce"/></svg><span>Salesforce</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-airtable"/></svg><span>Airtable</span></div>
-      <!-- Duplicate for seamless loop -->
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-gmail"/></svg><span>Gmail</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-slack"/></svg><span>Slack</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-notion"/></svg><span>Notion</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-gdrive"/></svg><span>Google Drive</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-github"/></svg><span>GitHub</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-linear"/></svg><span>Linear</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-jira"/></svg><span>Jira</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-hubspot"/></svg><span>HubSpot</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-teams"/></svg><span>Microsoft Teams</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-gcal"/></svg><span>Google Calendar</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-asana"/></svg><span>Asana</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-confluence"/></svg><span>Confluence</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-dropbox"/></svg><span>Dropbox</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-salesforce"/></svg><span>Salesforce</span></div>
-      <div class="logo-item"><svg viewBox="0 0 24 24"><use href="#logo-airtable"/></svg><span>Airtable</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- PROBLEM -->
-<section class="problem">
+<section id="how" class="grey">
   <div class="container">
     <div class="section-head">
-      <div class="section-label">The Problem</div>
-      <h2 class="section-title">Your company knowledge<br/>is scattered everywhere</h2>
-      <p class="section-sub">Teams lose time hunting for information that already exists - buried in the wrong app, or locked inside someone's head.</p>
+      <div class="label">How it works</div>
+      <h2>From inbox to answer</h2>
+      <p class="section-sub">Each person connects their own tools. Thread keeps facts, not copies of documents, and shows where every answer came from.</p>
     </div>
-    <div class="problem-grid">
-
-      <!-- Card 1: scattered knowledge -->
-      <div class="problem-card">
-        <div class="prob-illustration">
-          <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:120px;">
-            <!-- Gmail pill -->
-            <rect x="8" y="12" width="62" height="26" rx="8" fill="#fff" stroke="#fecaca" stroke-width="1.5"/>
-            <rect x="17" y="19" width="10" height="8" rx="2" fill="#fef2f2"/>
-            <text x="19" y="26" font-size="7" fill="#b91c1c" font-family="sans-serif" font-weight="700">G</text>
-            <rect x="31" y="20" width="30" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="31" y="27" width="22" height="3" rx="1.5" fill="#f3f4f6"/>
-            <text x="14" y="45" font-size="7" fill="#b91c1c" font-family="sans-serif" font-weight="600">Gmail</text>
-            <!-- Slack pill -->
-            <rect x="80" y="6" width="62" height="26" rx="8" fill="#fff" stroke="#e9d5ff" stroke-width="1.5"/>
-            <rect x="89" y="13" width="10" height="8" rx="2" fill="#fdf4ff"/>
-            <text x="91" y="20" font-size="7" fill="#7e22ce" font-family="sans-serif" font-weight="700">S</text>
-            <rect x="103" y="14" width="30" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="103" y="21" width="22" height="3" rx="1.5" fill="#f3f4f6"/>
-            <text x="87" y="39" font-size="7" fill="#7c3aed" font-family="sans-serif" font-weight="600">Slack</text>
-            <!-- Notion pill -->
-            <rect x="152" y="14" width="62" height="26" rx="8" fill="#fff" stroke="#bbf7d0" stroke-width="1.5"/>
-            <rect x="161" y="21" width="10" height="8" rx="2" fill="#f0fdf4"/>
-            <text x="163" y="28" font-size="7" fill="#16a34a" font-family="sans-serif" font-weight="700">N</text>
-            <rect x="175" y="22" width="30" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="175" y="29" width="22" height="3" rx="1.5" fill="#f3f4f6"/>
-            <text x="158" y="47" font-size="7" fill="#16a34a" font-family="sans-serif" font-weight="600">Notion</text>
-            <!-- Drive pill -->
-            <rect x="30" y="52" width="62" height="26" rx="8" fill="#fff" stroke="#bfdbfe" stroke-width="1.5"/>
-            <rect x="39" y="59" width="10" height="8" rx="2" fill="#eff6ff"/>
-            <text x="41" y="66" font-size="7" fill="#1d4ed8" font-family="sans-serif" font-weight="700">D</text>
-            <rect x="53" y="60" width="30" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="53" y="67" width="22" height="3" rx="1.5" fill="#f3f4f6"/>
-            <text x="36" y="85" font-size="7" fill="#1d4ed8" font-family="sans-serif" font-weight="600">Drive</text>
-            <!-- Linear pill -->
-            <rect x="120" y="54" width="62" height="26" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
-            <rect x="129" y="61" width="10" height="8" rx="2" fill="#f8f9fa"/>
-            <text x="131" y="68" font-size="7" fill="#111" font-family="sans-serif" font-weight="700">L</text>
-            <rect x="143" y="62" width="30" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="143" y="69" width="22" height="3" rx="1.5" fill="#f3f4f6"/>
-            <text x="127" y="87" font-size="7" fill="#374151" font-family="sans-serif" font-weight="600">Linear</text>
-            <!-- question mark floating -->
-            <circle cx="108" cy="100" r="14" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.5"/>
-            <text x="104" y="105" font-size="14" font-family="sans-serif" font-weight="700" fill="#92400e">?</text>
-          </svg>
-        </div>
-        <div class="prob-content">
-          <h3>The answer exists, but where?</h3>
-          <p>Critical context is buried across email, Slack, Notion, and Drive. Finding it means searching everywhere or asking someone who might remember.</p>
-          <div class="prob-tag">Knowledge retrieval</div>
-        </div>
-      </div>
-
-      <!-- Card 2: context switching -->
-      <div class="problem-card">
-        <div class="prob-illustration">
-          <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:120px;">
-            <!-- Tab bar -->
-            <rect x="10" y="10" width="200" height="100" rx="10" fill="#f8f9fa" stroke="#e5e7eb" stroke-width="1.5"/>
-            <!-- Window chrome -->
-            <rect x="10" y="10" width="200" height="24" rx="10" fill="#f0f0f0" stroke="#e5e7eb" stroke-width="1.5"/>
-            <rect x="24" y="10" width="200" height="12" fill="#f0f0f0"/>
-            <circle cx="24" cy="22" r="4" fill="#ff5f57"/>
-            <circle cx="36" cy="22" r="4" fill="#ffbd2e"/>
-            <circle cx="48" cy="22" r="4" fill="#28c840"/>
-            <!-- tabs -->
-            <rect x="62" y="14" width="36" height="16" rx="4" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <text x="67" y="25" font-size="7" fill="#374151" font-family="sans-serif">Slack</text>
-            <rect x="102" y="14" width="36" height="16" rx="4" fill="#fdf4ff" stroke="#e9d5ff" stroke-width="1"/>
-            <text x="106" y="25" font-size="7" fill="#7c3aed" font-family="sans-serif">Notion</text>
-            <rect x="142" y="14" width="36" height="16" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-            <text x="148" y="25" font-size="7" fill="#b91c1c" font-family="sans-serif">Gmail</text>
-            <!-- search bar -->
-            <rect x="22" y="42" width="176" height="20" rx="6" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
-            <text x="30" y="55" font-size="8" fill="#9ca3af" font-family="sans-serif">Search across all your tools...</text>
-            <!-- scattered results -->
-            <rect x="22" y="70" width="80" height="12" rx="4" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <rect x="24" y="73" width="40" height="3" rx="1.5" fill="#d1d5db"/>
-            <rect x="24" y="79" width="28" height="3" rx="1.5" fill="#e5e7eb"/>
-            <rect x="112" y="70" width="86" height="12" rx="4" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <rect x="114" y="73" width="50" height="3" rx="1.5" fill="#d1d5db"/>
-            <rect x="114" y="79" width="34" height="3" rx="1.5" fill="#e5e7eb"/>
-            <!-- frustration indicator -->
-            <text x="88" y="108" font-size="10" font-family="sans-serif">😩</text>
-            <rect x="102" y="100" width="80" height="14" rx="7" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-            <text x="110" y="111" font-size="7" fill="#b91c1c" font-family="sans-serif">Checked 6 tools...</text>
-          </svg>
-        </div>
-        <div class="prob-content">
-          <h3>Switching tools breaks your focus</h3>
-          <p>One question sends you across Slack, Notion, Drive, and Linear before you find what you need, if you find it at all.</p>
-          <div class="prob-tag">Context switching</div>
-        </div>
-      </div>
-
-      <!-- Card 3: knowledge walks out -->
-      <div class="problem-card">
-        <div class="prob-illustration">
-          <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:120px;">
-            <!-- Person leaving -->
-            <circle cx="60" cy="36" r="16" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"/>
-            <text x="52" y="41" font-size="16" font-family="sans-serif">👤</text>
-            <text x="48" y="60" font-size="7" fill="#374151" font-family="sans-serif" font-weight="600">Alex (Senior)</text>
-            <!-- arrow going right -->
-            <line x1="82" y1="40" x2="115" y2="40" stroke="#f87171" stroke-width="2" stroke-dasharray="4,3"/>
-            <polygon points="115,36 122,40 115,44" fill="#f87171"/>
-            <text x="85" y="55" font-size="7" fill="#f87171" font-family="sans-serif" font-weight="600">leaves</text>
-            <!-- knowledge bubbles fading -->
-            <rect x="20" y="72" width="80" height="16" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" opacity="0.4"/>
-            <text x="28" y="83" font-size="7" fill="#1d4ed8" font-family="sans-serif">Auth flow design</text>
-            <rect x="14" y="92" width="70" height="16" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" opacity="0.2"/>
-            <text x="22" y="103" font-size="7" fill="#1d4ed8" font-family="sans-serif">DB schema rationale</text>
-            <!-- new hire confused -->
-            <circle cx="155" cy="36" r="16" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.5"/>
-            <text x="147" y="41" font-size="16" font-family="sans-serif">🆕</text>
-            <text x="143" y="60" font-size="7" fill="#374151" font-family="sans-serif" font-weight="600">Jordan (New hire)</text>
-            <!-- question bubbles -->
-            <rect x="130" y="72" width="80" height="16" rx="8" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-            <text x="138" y="83" font-size="7" fill="#92400e" font-family="sans-serif">Why did we pick this?</text>
-            <rect x="136" y="92" width="70" height="16" rx="8" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-            <text x="144" y="103" font-size="7" fill="#92400e" font-family="sans-serif">Who owns this?</text>
-          </svg>
-        </div>
-        <div class="prob-content">
-          <h3>Institutional knowledge is fragile</h3>
-          <p>When someone leaves, their context goes with them. New hires spend weeks asking questions the team has already answered a dozen times.</p>
-          <div class="prob-tag">Knowledge retention</div>
-        </div>
-      </div>
-
+    <div class="steps" style="background:#fff">
+      <div class="step"><div class="step-num">01</div><h3>Connect</h3><p>Sign in and connect Gmail, GitHub or Google Calendar through OAuth. Thread syncs only what changed since the last pass, every 15 minutes.</p></div>
+      <div class="step"><div class="step-num">02</div><h3>Extract and reconcile</h3><p>A model pulls short facts out of each message, issue or event. New facts are compared with what is already known: a duplicate is dropped, an update replaces the old fact, and the old one stays as history.</p></div>
+      <div class="step"><div class="step-num">03</div><h3>Ask</h3><p>Semantic and keyword search run together, results are filtered by who may see them, and the answer is written from the retrieved facts with citations. If the evidence is not there, it says so.</p></div>
     </div>
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section id="how-it-works">
-  <div class="container">
-    <div class="section-head" style="text-align:center">
-      <div class="section-label" style="justify-content:center">How It Works</div>
-      <h2 class="section-title" style="text-align:center;margin:0 auto 16px">Set up in minutes.<br/>Save hours every week.</h2>
-      <p class="section-sub" style="margin:0 auto;text-align:center">Thread learns from your connected tools and surfaces the right answer, every time.</p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <h3>Connect your tools</h3>
-        <p>Link Gmail, Slack, Notion, GitHub, and 1,000+ other apps in a single click. No code, no engineering required.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <h3>Thread indexes everything</h3>
-        <p>Your data is ingested and made searchable across all sources simultaneously. Updates happen automatically in real time.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <h3>Ask anything, get answers</h3>
-        <p>Type your question in plain English. Thread searches every source at once and synthesizes a clear answer with citations.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FEATURES -->
 <section id="features">
   <div class="container">
     <div class="section-head">
-      <div class="section-label">Features</div>
-      <h2 class="section-title">Everything your team needs<br/>in one intelligent workspace</h2>
-      <p class="section-sub">Built for fast-moving teams who can't afford to waste time searching.</p>
+      <div class="label">What it does</div>
+      <h2>Built around what changes</h2>
     </div>
-    <div class="features-grid">
-
-      <!-- 1. Unified search -->
-      <div class="feat-card">
-        <div class="feat-visual" style="background:#f8f7ff">
-          <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
-            <!-- search bar -->
-            <rect x="30" y="20" width="300" height="38" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
-            <circle cx="52" cy="39" r="8" fill="none" stroke="#7c3aed" stroke-width="2"/>
-            <line x1="58" y1="45" x2="63" y2="50" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/>
-            <rect x="70" y="30" width="140" height="18" rx="4" fill="#f3f0ff"/>
-            <rect x="310" y="28" width="14" height="22" rx="4" fill="#7c3aed" opacity="0.15"/>
-            <!-- results -->
-            <rect x="30" y="70" width="300" height="30" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <rect x="44" y="80" width="16" height="10" rx="3" fill="#fef2f2"/>
-            <text x="46" y="89" font-size="7" fill="#b91c1c" font-family="sans-serif" font-weight="700">G</text>
-            <rect x="68" y="80" width="120" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="68" y="90" width="80" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="270" y="80" width="50" height="10" rx="3" fill="#f3f0ff"/>
-            <text x="274" y="89" font-size="7" fill="#7c3aed" font-family="sans-serif">Gmail</text>
-
-            <rect x="30" y="108" width="300" height="30" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <rect x="44" y="118" width="16" height="10" rx="3" fill="#fdf4ff"/>
-            <text x="46" y="127" font-size="7" fill="#7e22ce" font-family="sans-serif" font-weight="700">S</text>
-            <rect x="68" y="118" width="100" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="68" y="128" width="60" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="270" y="118" width="50" height="10" rx="3" fill="#f5f3ff"/>
-            <text x="274" y="127" font-size="7" fill="#7c3aed" font-family="sans-serif">Slack</text>
-
-            <rect x="30" y="146" width="300" height="30" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <rect x="44" y="156" width="16" height="10" rx="3" fill="#f0fdf4"/>
-            <text x="46" y="165" font-size="7" fill="#16a34a" font-family="sans-serif" font-weight="700">N</text>
-            <rect x="68" y="156" width="130" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="68" y="166" width="70" height="4" rx="2" fill="#e5e7eb"/>
-            <rect x="270" y="156" width="50" height="10" rx="3" fill="#f0fdf4"/>
-            <text x="274" y="165" font-size="7" fill="#16a34a" font-family="sans-serif">Notion</text>
-          </svg>
-        </div>
-        <div class="feat-body">
-          <h3>Unified knowledge search</h3>
-          <p>One search box that spans every tool. Ask a question and get results from Gmail, Slack, Notion, Drive, and 1,000+ other apps - simultaneously.</p>
-          <span class="feat-tag" style="background:#f3f0ff;color:#7c3aed">Core Feature</span>
-        </div>
-      </div>
-
-      <!-- 2. Real-time sync -->
-      <div class="feat-card">
-        <div class="feat-visual" style="background:#f0fdf8">
-          <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
-            <!-- timeline vertical line -->
-            <line x1="62" y1="20" x2="62" y2="165" stroke="#d1fae5" stroke-width="2"/>
-            <!-- events -->
-            <!-- event 1 -->
-            <circle cx="62" cy="36" r="7" fill="#059669"/>
-            <rect x="80" y="26" width="200" height="22" rx="6" fill="#fff" stroke="#d1fae5" stroke-width="1"/>
-            <rect x="90" y="31" width="80" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="90" y="37" width="50" height="4" rx="2" fill="#e5e7eb"/>
-            <text x="264" y="40" font-size="8" fill="#059669" font-family="sans-serif" font-weight="600">just now</text>
-            <!-- event 2 -->
-            <circle cx="62" cy="76" r="7" fill="#34d399"/>
-            <rect x="80" y="66" width="200" height="22" rx="6" fill="#fff" stroke="#d1fae5" stroke-width="1"/>
-            <rect x="90" y="71" width="110" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="90" y="77" width="60" height="4" rx="2" fill="#e5e7eb"/>
-            <text x="264" y="80" font-size="8" fill="#6b7280" font-family="sans-serif">2m ago</text>
-            <!-- event 3 -->
-            <circle cx="62" cy="116" r="7" fill="#6ee7b7"/>
-            <rect x="80" y="106" width="200" height="22" rx="6" fill="#fff" stroke="#d1fae5" stroke-width="1"/>
-            <rect x="90" y="111" width="90" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="90" y="117" width="70" height="4" rx="2" fill="#e5e7eb"/>
-            <text x="264" y="120" font-size="8" fill="#6b7280" font-family="sans-serif">5m ago</text>
-            <!-- event 4 -->
-            <circle cx="62" cy="152" r="7" fill="#a7f3d0"/>
-            <rect x="80" y="142" width="200" height="22" rx="6" fill="#fff" stroke="#d1fae5" stroke-width="1"/>
-            <rect x="90" y="147" width="100" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="90" y="153" width="55" height="4" rx="2" fill="#e5e7eb"/>
-            <text x="264" y="156" font-size="8" fill="#6b7280" font-family="sans-serif">12m ago</text>
-            <!-- live badge -->
-            <circle cx="308" cy="30" r="5" fill="#059669" opacity="0.3"/>
-            <circle cx="308" cy="30" r="3" fill="#059669"/>
-            <text x="316" y="34" font-size="9" fill="#059669" font-family="sans-serif" font-weight="700">LIVE</text>
-          </svg>
-        </div>
-        <div class="feat-body">
-          <h3>Real-time sync</h3>
-          <p>Every new email, message, and document is indexed automatically. Your Thread brain stays current - no manual uploads, no stale data.</p>
-          <span class="feat-tag" style="background:#ecfdf5;color:#059669">Always Fresh</span>
-        </div>
-      </div>
-
-      <!-- 3. Source citations -->
-      <div class="feat-card">
-        <div class="feat-visual" style="background:#fff9f5">
-          <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
-            <!-- AI answer bubble -->
-            <rect x="20" y="16" width="320" height="74" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
-            <circle cx="36" cy="30" r="6" fill="#7c3aed"/>
-            <text x="32" y="34" font-size="8" fill="#fff" font-family="sans-serif" font-weight="700">T</text>
-            <rect x="50" y="24" width="180" height="6" rx="3" fill="#d1d5db"/>
-            <rect x="50" y="34" width="220" height="5" rx="2" fill="#e5e7eb"/>
-            <rect x="50" y="43" width="160" height="5" rx="2" fill="#e5e7eb"/>
-            <rect x="50" y="52" width="200" height="5" rx="2" fill="#e5e7eb"/>
-            <!-- source chips row -->
-            <text x="24" y="76" font-size="8" fill="#9ca3af" font-family="sans-serif">Sources:</text>
-            <rect x="62" y="66" width="54" height="16" rx="8" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-            <text x="68" y="77" font-size="8" fill="#b91c1c" font-family="sans-serif" font-weight="600">📧 Gmail</text>
-            <rect x="122" y="66" width="52" height="16" rx="8" fill="#fdf4ff" stroke="#e9d5ff" stroke-width="1"/>
-            <text x="128" y="77" font-size="8" fill="#7c3aed" font-family="sans-serif" font-weight="600">💬 Slack</text>
-            <rect x="180" y="66" width="58" height="16" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-            <text x="186" y="77" font-size="8" fill="#16a34a" font-family="sans-serif" font-weight="600">📄 Notion</text>
-            <rect x="244" y="66" width="56" height="16" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
-            <text x="250" y="77" font-size="8" fill="#1d4ed8" font-family="sans-serif" font-weight="600">📁 Drive</text>
-            <!-- source detail card -->
-            <rect x="20" y="102" width="150" height="68" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <rect x="30" y="112" width="14" height="10" rx="3" fill="#fef2f2"/>
-            <text x="32" y="121" font-size="7" fill="#b91c1c" font-family="sans-serif" font-weight="700">G</text>
-            <text x="50" y="121" font-size="8" fill="#374151" font-family="sans-serif" font-weight="600">Q2 planning thread</text>
-            <rect x="30" y="126" width="120" height="5" rx="2" fill="#e5e7eb"/>
-            <rect x="30" y="135" width="90" height="5" rx="2" fill="#e5e7eb"/>
-            <text x="30" y="162" font-size="8" fill="#7c3aed" font-family="sans-serif">↗ Open in Gmail</text>
-
-            <rect x="184" y="102" width="156" height="68" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="1"/>
-            <rect x="194" y="112" width="14" height="10" rx="3" fill="#fdf4ff"/>
-            <text x="196" y="121" font-size="7" fill="#7e22ce" font-family="sans-serif" font-weight="700">S</text>
-            <text x="214" y="121" font-size="8" fill="#374151" font-family="sans-serif" font-weight="600">#product-roadmap</text>
-            <rect x="194" y="126" width="130" height="5" rx="2" fill="#e5e7eb"/>
-            <rect x="194" y="135" width="100" height="5" rx="2" fill="#e5e7eb"/>
-            <text x="194" y="162" font-size="8" fill="#7c3aed" font-family="sans-serif">↗ Open in Slack</text>
-          </svg>
-        </div>
-        <div class="feat-body">
-          <h3>Source citations</h3>
-          <p>Every answer includes clickable sources showing exactly where the information came from - so you can verify instantly.</p>
-          <span class="feat-tag" style="background:#fff7ed;color:#c2410c">Traceable</span>
-        </div>
-      </div>
-
-      <!-- 4. Team knowledge base -->
-      <div class="feat-card">
-        <div class="feat-visual" style="background:#f0f6ff">
-          <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
-            <!-- org chart style -->
-            <!-- top node -->
-            <rect x="140" y="14" width="80" height="32" rx="8" fill="#1d4ed8"/>
-            <text x="160" y="35" font-size="9" fill="#fff" font-family="sans-serif" font-weight="600">Engineering</text>
-            <!-- lines down -->
-            <line x1="180" y1="46" x2="180" y2="64" stroke="#bfdbfe" stroke-width="1.5"/>
-            <line x1="180" y1="64" x2="80" y2="64" stroke="#bfdbfe" stroke-width="1.5"/>
-            <line x1="180" y1="64" x2="280" y2="64" stroke="#bfdbfe" stroke-width="1.5"/>
-            <line x1="80" y1="64" x2="80" y2="78" stroke="#bfdbfe" stroke-width="1.5"/>
-            <line x1="280" y1="64" x2="280" y2="78" stroke="#bfdbfe" stroke-width="1.5"/>
-            <line x1="180" y1="64" x2="180" y2="78" stroke="#bfdbfe" stroke-width="1.5"/>
-            <!-- person nodes -->
-            <circle cx="80" cy="90" r="14" fill="#dbeafe"/>
-            <text x="74" y="94" font-size="10" font-family="sans-serif">👩</text>
-            <rect x="54" y="108" width="52" height="16" rx="6" fill="#eff6ff"/>
-            <text x="62" y="119" font-size="7" fill="#1d4ed8" font-family="sans-serif" font-weight="600">Sarah K.</text>
-
-            <circle cx="180" cy="90" r="14" fill="#dbeafe"/>
-            <text x="174" y="94" font-size="10" font-family="sans-serif">👨</text>
-            <rect x="154" y="108" width="52" height="16" rx="6" fill="#eff6ff"/>
-            <text x="162" y="119" font-size="7" fill="#1d4ed8" font-family="sans-serif" font-weight="600">Rajan M.</text>
-
-            <circle cx="280" cy="90" r="14" fill="#dbeafe"/>
-            <text x="274" y="94" font-size="10" font-family="sans-serif">👩</text>
-            <rect x="254" y="108" width="52" height="16" rx="6" fill="#eff6ff"/>
-            <text x="262" y="119" font-size="7" fill="#1d4ed8" font-family="sans-serif" font-weight="600">Priya L.</text>
-
-            <!-- knowledge pills floating -->
-            <rect x="30" y="140" width="90" height="18" rx="9" fill="#fff" stroke="#bfdbfe" stroke-width="1"/>
-            <text x="39" y="152" font-size="8" fill="#374151" font-family="sans-serif">🧠 Deployment runbook</text>
-            <rect x="130" y="140" width="80" height="18" rx="9" fill="#fff" stroke="#bfdbfe" stroke-width="1"/>
-            <text x="139" y="152" font-size="8" fill="#374151" font-family="sans-serif">📋 Q3 OKRs</text>
-            <rect x="220" y="140" width="110" height="18" rx="9" fill="#fff" stroke="#bfdbfe" stroke-width="1"/>
-            <text x="229" y="152" font-size="8" fill="#374151" font-family="sans-serif">⚙️ API architecture</text>
-
-            <rect x="60" y="162" width="100" height="14" rx="7" fill="#eff6ff"/>
-            <text x="74" y="172" font-size="7.5" fill="#1d4ed8" font-family="sans-serif">+142 shared facts</text>
-            <rect x="200" y="162" width="100" height="14" rx="7" fill="#eff6ff"/>
-            <text x="213" y="172" font-size="7.5" fill="#1d4ed8" font-family="sans-serif">5 contributors</text>
-          </svg>
-        </div>
-        <div class="feat-body">
-          <h3>Team knowledge base</h3>
-          <p>Institutional knowledge stays with the company, not the individual. Onboard new hires faster with answers they can find themselves.</p>
-          <span class="feat-tag" style="background:#eff6ff;color:#1d4ed8">Collaborative</span>
-        </div>
-      </div>
-
-      <!-- 5. Multi-source summaries -->
-      <div class="feat-card">
-        <div class="feat-visual" style="background:#f0fdf4">
-          <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
-            <!-- source docs converging -->
-            <!-- doc 1 Gmail -->
-            <rect x="16" y="20" width="68" height="80" rx="8" fill="#fff" stroke="#fecaca" stroke-width="1.5"/>
-            <rect x="24" y="30" width="14" height="10" rx="3" fill="#fef2f2"/>
-            <text x="26" y="39" font-size="7" fill="#b91c1c" font-family="sans-serif" font-weight="700">G</text>
-            <rect x="24" y="46" width="48" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="24" y="55" width="40" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="24" y="64" width="44" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="24" y="73" width="36" height="5" rx="2" fill="#f3f4f6"/>
-            <text x="24" y="92" font-size="7.5" fill="#b91c1c" font-family="sans-serif" font-weight="600">Gmail</text>
-            <!-- doc 2 Slack -->
-            <rect x="146" y="14" width="68" height="80" rx="8" fill="#fff" stroke="#e9d5ff" stroke-width="1.5"/>
-            <rect x="154" y="24" width="14" height="10" rx="3" fill="#fdf4ff"/>
-            <text x="156" y="33" font-size="7" fill="#7e22ce" font-family="sans-serif" font-weight="700">S</text>
-            <rect x="154" y="40" width="48" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="154" y="49" width="36" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="154" y="58" width="44" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="154" y="67" width="40" height="5" rx="2" fill="#f3f4f6"/>
-            <text x="154" y="86" font-size="7.5" fill="#7c3aed" font-family="sans-serif" font-weight="600">Slack</text>
-            <!-- doc 3 Notion -->
-            <rect x="276" y="20" width="68" height="80" rx="8" fill="#fff" stroke="#bbf7d0" stroke-width="1.5"/>
-            <rect x="284" y="30" width="14" height="10" rx="3" fill="#f0fdf4"/>
-            <text x="286" y="39" font-size="7" fill="#16a34a" font-family="sans-serif" font-weight="700">N</text>
-            <rect x="284" y="46" width="48" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="284" y="55" width="40" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="284" y="64" width="44" height="5" rx="2" fill="#f3f4f6"/>
-            <rect x="284" y="73" width="36" height="5" rx="2" fill="#f3f4f6"/>
-            <text x="284" y="92" font-size="7.5" fill="#16a34a" font-family="sans-serif" font-weight="600">Notion</text>
-            <!-- arrows converging -->
-            <line x1="84" y1="60" x2="130" y2="106" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/>
-            <line x1="180" y1="94" x2="180" y2="108" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/>
-            <line x1="276" y1="60" x2="230" y2="106" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/>
-            <!-- summary card -->
-            <rect x="96" y="108" width="168" height="58" rx="10" fill="#fff" stroke="#bbf7d0" stroke-width="2"/>
-            <circle cx="112" cy="122" r="6" fill="#16a34a"/>
-            <text x="108" y="126" font-size="8" fill="#fff" font-family="sans-serif" font-weight="700">T</text>
-            <text x="122" y="124" font-size="8" fill="#374151" font-family="sans-serif" font-weight="600">Summary</text>
-            <rect x="112" y="130" width="136" height="5" rx="2" fill="#d1d5db"/>
-            <rect x="112" y="139" width="110" height="5" rx="2" fill="#e5e7eb"/>
-            <rect x="112" y="148" width="120" height="5" rx="2" fill="#e5e7eb"/>
-          </svg>
-        </div>
-        <div class="feat-body">
-          <h3>Multi-source summaries</h3>
-          <p>Ask Thread to summarize a topic across all your sources. Get a synthesized overview of what your team knows - in seconds.</p>
-          <span class="feat-tag" style="background:#f0fdf4;color:#16a34a">Time Saver</span>
-        </div>
-      </div>
-
-      <!-- 6. Private by design -->
-      <div class="feat-card">
-        <div class="feat-visual" style="background:#fdf8ff">
-          <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
-            <!-- shield shape -->
-            <path d="M180 18 L240 46 L240 102 Q240 140 180 162 Q120 140 120 102 L120 46 Z" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
-            <!-- lock icon inside shield -->
-            <rect x="162" y="80" width="36" height="28" rx="6" fill="#7c3aed"/>
-            <path d="M170 80 Q170 66 180 66 Q190 66 190 80" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="180" cy="94" r="4" fill="#fff"/>
-            <line x1="180" y1="96" x2="180" y2="102" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- encryption ring labels -->
-            <text x="106" y="74" font-size="8" fill="#7c3aed" font-family="sans-serif" font-weight="600" opacity="0.7">AES-256</text>
-            <text x="218" y="74" font-size="8" fill="#7c3aed" font-family="sans-serif" font-weight="600" opacity="0.7">TLS 1.3</text>
-            <text x="116" y="130" font-size="8" fill="#7c3aed" font-family="sans-serif" font-weight="600" opacity="0.7">Zero-log</text>
-            <text x="214" y="130" font-size="8" fill="#7c3aed" font-family="sans-serif" font-weight="600" opacity="0.7">RBAC</text>
-            <!-- role chips -->
-            <rect x="20" y="100" width="70" height="20" rx="10" fill="#fff" stroke="#e9d5ff" stroke-width="1"/>
-            <circle cx="34" cy="110" r="5" fill="#c4b5fd"/>
-            <text x="43" y="114" font-size="8" fill="#374151" font-family="sans-serif">Admin</text>
-            <rect x="20" y="126" width="70" height="20" rx="10" fill="#fff" stroke="#e9d5ff" stroke-width="1"/>
-            <circle cx="34" cy="136" r="5" fill="#93c5fd"/>
-            <text x="43" y="140" font-size="8" fill="#374151" font-family="sans-serif">Member</text>
-            <rect x="270" y="100" width="70" height="20" rx="10" fill="#fff" stroke="#e9d5ff" stroke-width="1"/>
-            <circle cx="284" cy="110" r="5" fill="#fca5a5"/>
-            <text x="293" y="114" font-size="8" fill="#374151" font-family="sans-serif">Guest</text>
-            <!-- isolation badge -->
-            <rect x="108" y="152" width="144" height="20" rx="10" fill="#fdf4ff" stroke="#e9d5ff" stroke-width="1"/>
-            <text x="122" y="165" font-size="8" fill="#7c3aed" font-family="sans-serif" font-weight="600">🔒 Workspace isolated</text>
-          </svg>
-        </div>
-        <div class="feat-body">
-          <h3>Private by design</h3>
-          <p>Each workspace is isolated at the database level - teams only see facts scoped to them.</p>
-          <span class="feat-tag" style="background:#fdf4ff;color:#7e22ce">Role-based access</span>
-        </div>
-      </div>
-
+    <div class="features">
+      <div class="feat"><h3>Cited answers</h3><p>Every answer points to the facts it came from. When Thread has no reliable evidence it answers that it does not have the information instead of guessing.</p></div>
+      <div class="feat"><h3>History that stays</h3><p>When a date, price or owner changes, the old fact is marked replaced, not deleted. Ask what it is now, or how it changed. The newer source date decides, even if older data is synced later.</p></div>
+      <div class="feat"><h3>Private by default</h3><p>Everything synced from your own accounts is visible only to you. Facts carry team and visibility settings, and search filters by what the asker may see.</p></div>
+      <div class="feat"><h3>Teams and goals</h3><p>Create teams, invite members from inside the app, and track team KPIs with progress, edits and history.</p></div>
     </div>
   </div>
 </section>
 
-<!-- AGENT SETUP -->
-<section id="agent-setup" style="background:#0f0f0f; padding:96px 0;">
+<section id="results" class="grey">
   <div class="container">
-    <div style="margin-bottom:56px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
-        <div style="width:8px;height:8px;border-radius:50%;background:#a78bfa;"></div>
-        <span style="font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#6b7280;">MCP Server</span>
-      </div>
-      <h2 style="font-size:40px;font-weight:700;color:#fff;letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px;">Connect your AI agent<br/>in under 60 seconds</h2>
-      <p style="font-size:16px;color:#6b7280;max-width:540px;line-height:1.65;margin-bottom:32px;">Works with Claude Code, Cursor, and any MCP-compatible agent. Facts inject automatically on every prompt. Decisions are harvested on every response.</p>
-
-      <!-- Callout strip -->
-      <div style="display:inline-flex;align-items:center;gap:16px;background:#111;border:1px solid #2a2a2a;border-radius:12px;padding:14px 20px;">
-        <div style="width:36px;height:36px;border-radius:9px;background:#1e1b4b;border:1px solid #3730a3;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">⚡</div>
-        <div>
-          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:2px;">One config snippet - that's it</div>
-          <div style="font-size:12px;color:#6b7280;">Paste into your agent config and company facts appear in every prompt, automatically.</div>
-        </div>
-        <a href="#" style="flex-shrink:0;font-size:13px;font-weight:600;color:#a78bfa;background:#1e1b4b;border:1px solid #3730a3;border-radius:8px;padding:8px 16px;text-decoration:none;white-space:nowrap;">See config ↓</a>
-      </div>
+    <div class="section-head" style="margin-bottom:36px">
+      <div class="label">Results</div>
+      <h2>Measured, not claimed</h2>
+      <p class="section-sub">Controlled benchmark on a fictional company. Not production data.</p>
     </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;">
-
-      <!-- Config snippets -->
-      <div>
-        <div style="display:flex;flex-direction:column;gap:20px;">
-
-          <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;">
-            <div style="padding:12px 16px;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;gap:8px;">
-              <div style="width:8px;height:8px;border-radius:50%;background:#ff5f57;"></div>
-              <div style="width:8px;height:8px;border-radius:50%;background:#ffbd2e;"></div>
-              <div style="width:8px;height:8px;border-radius:50%;background:#28c840;"></div>
-              <span style="font-size:12px;color:#6b7280;font-weight:500;margin-left:6px;">~/.claude/settings.json</span>
-              <button onclick="copyMcpConfig()" style="margin-left:auto;font-size:11px;font-weight:600;color:#a78bfa;background:transparent;border:1px solid #3a2a6a;border-radius:6px;padding:3px 10px;cursor:pointer;" id="copy-btn">Copy</button>
-            </div>
-            <pre id="mcp-config-block" style="margin:0;padding:20px;font-size:12px;line-height:1.7;color:#e5e7eb;overflow-x:auto;font-family:'Courier New',monospace;white-space:pre;">{
-  "mcpServers": {
-    "thread": {
-      "command": "python",
-      "args": ["-m", "brain.wrappers.mcp_server"],
-      "cwd": "/path/to/thread",
-      "env": {
-        "DATABASE_URL": "postgresql://...",
-        "BRAIN_TEAM": "engineering"
-      }
-    }
-  }
-}</pre>
-          </div>
-
-          <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;">
-            <div style="padding:12px 16px;border-bottom:1px solid #2a2a2a;">
-              <span style="font-size:12px;color:#6b7280;font-weight:500;">Auto-inject + harvest hooks</span>
-            </div>
-            <pre style="margin:0;padding:20px;font-size:12px;line-height:1.7;color:#e5e7eb;overflow-x:auto;font-family:'Courier New',monospace;white-space:pre;">  "hooks": {
-    "UserPromptSubmit": [{
-      "matcher": "*",
-      "hooks": [{"type":"command","command":"python",
-        "args":["/path/to/thread/brain/wrappers/hooks/claude_code_hook.py"],
-        "timeout":15}]
-    }],
-    "Stop": [{"hooks":[{"type":"command","command":"python",
-      "args":["/path/to/thread/brain/wrappers/hooks/claude_code_hook.py"],
-      "timeout":30}]}]
-  }</pre>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- What happens + tools -->
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:24px;">
-          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:16px;">What happens after you connect</div>
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:8px;background:#1e1b4b;border:1px solid #3730a3;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#fff;font-weight:700;">1</div>
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#fff;">You type a prompt</div>
-                <div style="font-size:12px;color:#6b7280;margin-top:2px;">Thread silently searches your company memory and adds the most relevant facts to your prompt, before the AI sees it.</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:8px;background:#14532d;border:1px solid #166534;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#fff;font-weight:700;">2</div>
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#fff;">Claude answers with real company context</div>
-                <div style="font-size:12px;color:#6b7280;margin-top:2px;">The agent references your actual decisions, docs, and history. No hallucination, just answers grounded in what your team actually knows.</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:8px;background:#2d1b69;border:1px solid #4c1d95;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#fff;font-weight:700;">3</div>
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#fff;">Decisions are captured automatically</div>
-                <div style="font-size:12px;color:#6b7280;margin-top:2px;">When the session ends, any new decision or fact in the response is extracted and stored in your company brain.</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:8px;background:#1c1400;border:1px solid #854d0e;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#fff;font-weight:700;">4</div>
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#fff;">Your team gets smarter over time</div>
-                <div style="font-size:12px;color:#6b7280;margin-top:2px;">Every session adds to the shared knowledge base. The more you use it, the more accurate it gets for everyone.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Available tools -->
-        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:24px;">
-          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:12px;">Tools your agent can call</div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;gap:8px;align-items:baseline;"><code style="font-size:11px;font-weight:700;color:#a78bfa;font-family:'Courier New',monospace;background:#1e1b4b;padding:2px 7px;border-radius:4px;">search_company_facts</code><span style="font-size:12px;color:#6b7280;">ask anything about your company</span></div>
-            <div style="display:flex;gap:8px;align-items:baseline;"><code style="font-size:11px;font-weight:700;color:#a78bfa;font-family:'Courier New',monospace;background:#1e1b4b;padding:2px 7px;border-radius:4px;">get_decision_history</code><span style="font-size:12px;color:#6b7280;">timeline of any topic or project</span></div>
-            <div style="display:flex;gap:8px;align-items:baseline;"><code style="font-size:11px;font-weight:700;color:#a78bfa;font-family:'Courier New',monospace;background:#1e1b4b;padding:2px 7px;border-radius:4px;">record_fact</code><span style="font-size:12px;color:#6b7280;">save something important to memory</span></div>
-            <div style="display:flex;gap:8px;align-items:baseline;"><code style="font-size:11px;font-weight:700;color:#a78bfa;font-family:'Courier New',monospace;background:#1e1b4b;padding:2px 7px;border-radius:4px;">correct_fact</code><span style="font-size:12px;color:#6b7280;">update something that changed</span></div>
-          </div>
-        </div>
-      </div>
-
+    <div class="stats">
+      <div class="stat"><div class="stat-num">0.85</div><div class="stat-label">Supersession F1, deciding that a new fact replaces an old one (0.12 with exact matching)</div></div>
+      <div class="stat"><div class="stat-num">41 / 42</div><div class="stat-label">Changing-fact chains answered with the current value</div></div>
+      <div class="stat"><div class="stat-num">30 / 30</div><div class="stat-label">Unanswerable questions refused instead of guessed</div></div>
+      <div class="stat"><div class="stat-num">14 / 14</div><div class="stat-label">Chains correct when data syncs out of order</div></div>
     </div>
   </div>
 </section>
 
-<script>
-function copyMcpConfig() {
-  var text = document.getElementById('mcp-config-block').textContent;
-  navigator.clipboard.writeText(text).then(function() {
-    var btn = document.getElementById('copy-btn');
-    btn.textContent = 'Copied!';
-    btn.style.color = '#34d399';
-    btn.style.borderColor = '#065f46';
-    setTimeout(function(){ btn.textContent = 'Copy'; btn.style.color = '#a78bfa'; btn.style.borderColor = '#3a2a6a'; }, 2000);
-  });
-}
-</script>
-
-<!-- HOW THREAD WORKS IN PRACTICE -->
-<section class="savings">
+<section id="privacy">
   <div class="container">
-    <div class="savings-grid">
-      <div>
-        <div class="section-label">How It Works</div>
-        <h2 class="section-title">Ask anything.<br/>Get answers with sources.</h2>
-        <p class="section-sub" style="margin-bottom:36px">Thread retrieves the most relevant facts from your connected knowledge base and cites exactly where each answer came from.</p>
-        <div class="savings-list">
-          <div class="savings-item">
-            <div class="savings-check"><svg width="14" height="14" viewBox="0 0 16 16"><use href="#icon-check"/></svg></div>
-            <div><h4>Hybrid search under the hood</h4><p>Combines semantic vector search with full-text search, then fuses the results - so both meaning and keywords are matched.</p></div>
-          </div>
-          <div class="savings-item">
-            <div class="savings-check"><svg width="14" height="14" viewBox="0 0 16 16"><use href="#icon-check"/></svg></div>
-            <div><h4>Every answer is cited</h4><p>Thread shows which fact came from which source. No hallucination, no guessing - just answers you can verify.</p></div>
-          </div>
-          <div class="savings-item">
-            <div class="savings-check"><svg width="14" height="14" viewBox="0 0 16 16"><use href="#icon-check"/></svg></div>
-            <div><h4>Knowledge stays current</h4><p>Facts are deduplicated automatically. When something changes, the old version is marked stale - not silently overwritten.</p></div>
-          </div>
-        </div>
-      </div>
-      <div class="savings-stats">
-        <div class="stat-card">
-          <div class="stat-num" style="font-size:32px;letter-spacing:-1px;">Hybrid</div>
-          <div class="stat-label">vector + full-text search, fused with Reciprocal Rank Fusion</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">100%</div>
-          <div class="stat-label">of answers include source citations you can click through</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num" style="font-size:32px;letter-spacing:-1px;">Auto</div>
-          <div class="stat-label">deduplication - near-identical facts are merged, not repeated</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num" style="font-size:32px;letter-spacing:-1px;">Zero</div>
-          <div class="stat-label">hallucination policy - synthesis uses only your stored facts, nothing outside them</div>
-        </div>
-      </div>
+    <div class="section-head">
+      <div class="label">Privacy and isolation</div>
+      <h2>Your data stays yours</h2>
+    </div>
+    <div class="privacy">
+      <div class="priv"><h3>Database isolation</h3><p>Each workspace is separated by PostgreSQL row-level security, on top of checks in the application.</p></div>
+      <div class="priv"><h3>Verified identity</h3><p>Sign-in is handled by Clerk. The server derives who you are from the verified session, never from a field in the request.</p></div>
+      <div class="priv"><h3>Private connector data</h3><p>Mail, code and calendar items synced from your accounts are owned by you and are not shown to teammates or admins.</p></div>
+      <div class="priv"><h3>Model providers</h3><p>Fact extraction and answers are produced by third-party model providers, so the text being processed is sent to them.</p></div>
     </div>
   </div>
 </section>
 
-<!-- INTEGRATIONS -->
-<section id="integrations">
+<section id="faq" class="grey">
   <div class="container">
     <div class="section-head" style="text-align:center">
-      <div class="section-label" style="justify-content:center">Integrations</div>
-      <h2 class="section-title" style="text-align:center;margin:0 auto 16px">Connect everything<br/>your team already uses</h2>
-      <p class="section-sub" style="margin:0 auto 48px;text-align:center">One-click connections to 1,000+ apps. No API keys, no engineering, no drama.</p>
+      <div class="label">FAQ</div>
+      <h2>Common questions</h2>
     </div>
-    <div class="int-scroll-wrap">
-      <div class="int-grid">
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-gmail"/></svg></div><div class="int-name">Gmail</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-slack"/></svg></div><div class="int-name">Slack</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-notion"/></svg></div><div class="int-name">Notion</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-gdrive"/></svg></div><div class="int-name">Google Drive</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-github"/></svg></div><div class="int-name">GitHub</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-gcal"/></svg></div><div class="int-name">Calendar</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-linear"/></svg></div><div class="int-name">Linear</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-jira"/></svg></div><div class="int-name">Jira</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-hubspot"/></svg></div><div class="int-name">HubSpot</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-teams"/></svg></div><div class="int-name">MS Teams</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-confluence"/></svg></div><div class="int-name">Confluence</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-asana"/></svg></div><div class="int-name">Asana</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-airtable"/></svg></div><div class="int-name">Airtable</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-salesforce"/></svg></div><div class="int-name">Salesforce</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24"><use href="#logo-dropbox"/></svg></div><div class="int-name">Dropbox</div></div>
-        <div class="int-card"><div class="int-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="int-name">Google Docs</div></div>
-        <div class="int-more">
-          <div class="count">1,000+</div>
-          <div class="label">more apps available</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SECURITY -->
-<section style="padding:96px 0">
-  <div class="container">
-    <div class="security-split">
-      <div class="sec-dark">
-        <div class="section-label">Security</div>
-        <h2 class="section-title">Isolation enforced<br/>at the database</h2>
-        <p class="section-sub">Your company's knowledge is sensitive. Access rules live in Postgres itself, not just in application code.</p>
-        <div class="sec-points">
-          <div class="sec-pt">
-            <div class="sec-pt-icon dark"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-            <div><h4>Row-level security</h4><p>Every tenant table carries a Postgres RLS policy. A query for the wrong workspace returns nothing, even if application code asks for it.</p></div>
-          </div>
-          <div class="sec-pt">
-            <div class="sec-pt-icon dark"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
-            <div><h4>Private chat threads</h4><p>Conversations are scoped to the individual with FORCE row-level security, so admins cannot read an employee's threads.</p></div>
-          </div>
-          <div class="sec-pt">
-            <div class="sec-pt-icon dark"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-            <div><h4>Encrypted in transit</h4><p>All traffic runs over TLS, and secrets are loaded from the environment — never stored in the database or returned to a client.</p></div>
-          </div>
-        </div>
-      </div>
-      <div class="sec-light">
-        <h3 style="font-size:22px;font-weight:600;color:var(--ink);margin-bottom:8px;letter-spacing:-0.3px">Role-based access control</h3>
-        <p style="font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.6">Teams see only what they're supposed to see. Finance data stays with finance. Engineering docs stay with engineers.</p>
-        <div class="sec-points">
-          <div class="sec-pt">
-            <div class="sec-pt-icon light"><svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-            <div><h4>Granular permissions</h4><p>Facts carry an access list and a team. Mark something shared and the whole company sees it; leave it scoped and only that team can.</p></div>
-          </div>
-          <div class="sec-pt">
-            <div class="sec-pt-icon light"><svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div>
-            <div><h4>Query audit trail</h4><p>Every search is written to an append-only ledger — who asked, what they asked, and which facts were returned.</p></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PRICING -->
-<section id="pricing" class="pricing">
-  <div class="container">
-    <div class="section-head" style="text-align:center">
-      <div class="section-label" style="justify-content:center">Pricing</div>
-      <h2 class="section-title" style="text-align:center;margin:0 auto 16px">Simple, transparent pricing</h2>
-      <p class="section-sub" style="margin:0 auto;text-align:center">Start free, upgrade when you're ready. No hidden fees, no surprise bills.</p>
-    </div>
-    <div class="pricing-grid">
-      <div class="price-card">
-        <div class="price-plan">Starter</div>
-        <div class="price-amount">Free</div>
-        <div class="price-period">forever</div>
-        <div class="price-desc">Perfect for individuals and small teams getting started.</div>
-        <div class="price-features">
-          <div class="pf"><span class="pf-check">✓</span><span>Up to 3 connected apps</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>1,000 queries/month</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>1 user</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>7-day data history</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Standard support</span></div>
-        </div>
-        <a href="/app" class="btn btn-secondary" style="width:100%;justify-content:center">Get started free</a>
-      </div>
-      <div class="price-card featured">
-        <div class="price-badge">Most Popular</div>
-        <div class="price-plan">Pro</div>
-        <div class="price-amount">$12</div>
-        <div class="price-period">per user / month</div>
-        <div class="price-desc">For teams that run on speed and shared context.</div>
-        <div class="price-features">
-          <div class="pf"><span class="pf-check">✓</span><span>Unlimited connected apps</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Unlimited queries</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Up to 25 users</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>90-day data history</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Team knowledge base</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Priority support</span></div>
-        </div>
-        <a href="/app" class="btn btn-white" style="width:100%;justify-content:center">Get started</a>
-      </div>
-      <div class="price-card">
-        <div class="price-plan">Enterprise</div>
-        <div class="price-amount">$25</div>
-        <div class="price-period">per user / month</div>
-        <div class="price-desc">For companies that need control, compliance, and scale.</div>
-        <div class="price-features">
-          <div class="pf"><span class="pf-check">✓</span><span>Everything in Pro</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Unlimited users</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Unlimited data history</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Full query audit trail</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Role-based access control</span></div>
-          <div class="pf"><span class="pf-check">✓</span><span>Dedicated success manager</span></div>
-        </div>
-        <a href="mailto:hello@thread.com" class="btn btn-secondary" style="width:100%;justify-content:center">Contact sales</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq" class="faq">
-  <div class="container">
-    <div class="section-head" style="text-align:center">
-      <div class="section-label" style="justify-content:center">FAQ</div>
-      <h2 class="section-title" style="text-align:center;margin:0 auto 16px">Common questions</h2>
-    </div>
-    <div class="faq-list" style="max-width:720px;margin:0 auto;">
+    <div class="faq-list" style="background:#fff">
 
       <div class="faq-item">
-        <button class="faq-btn" onclick="toggleFaq(this)">
-          <span class="faq-q">How does Thread connect to my apps?</span>
-          <span class="faq-chevron"><svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Thread uses secure OAuth, the same way you sign in with Google. No API keys to manage, no code to write. Once you authorize an app, syncing is automatic.</p></div></div>
+        <button class="faq-btn" onclick="toggleFaq(this)"><span class="faq-q">What does the AI cost?</span><span class="faq-sign">+</span></button>
+        <div class="faq-body"><div class="faq-body-inner">
+          <p class="faq-a">Very little, because Thread stores short facts and sends the model only the handful it retrieved, not whole documents. Measured in the benchmarks, using low-cost Gemini flash-class models:</p>
+          <p class="faq-a">Extracting facts from 36 messages and running retrieval cost $0.0225 in model calls, about $0.0006 per message. A real 21-email mailbox cost $0.0094, about $0.0004 per email. Each answer adds one short model call over a few retrieved facts.</p>
+          <p class="faq-a">The honest caveat: about half of synced GitHub and Calendar items produce no facts but still cost an extraction call, and filtering that noise before the model is still on the to-do list.</p>
+        </div></div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-btn" onclick="toggleFaq(this)">
-          <span class="faq-q">Is my company's data kept private?</span>
-          <span class="faq-chevron"><svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Each workspace is isolated from every other customer by row-level security in the database, and your chat threads are private to you — an admin cannot read them. Traffic is encrypted in transit over TLS. Answers are generated by third-party model providers, so your queries are sent to them to be processed.</p></div></div>
+        <button class="faq-btn" onclick="toggleFaq(this)"><span class="faq-q">Which apps does it connect to?</span><span class="faq-sign">+</span></button>
+        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Gmail, GitHub and Google Calendar. These are the three that have been built and tested. Connections go through Composio-managed OAuth, so no passwords or API keys are handled by Thread.</p></div></div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-btn" onclick="toggleFaq(this)">
-          <span class="faq-q">How long does setup take?</span>
-          <span class="faq-chevron"><svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Most teams are up and running in under 10 minutes. Connect your first app, ask your first question, and Thread starts indexing immediately.</p></div></div>
+        <button class="faq-btn" onclick="toggleFaq(this)"><span class="faq-q">Does it make things up?</span><span class="faq-sign">+</span></button>
+        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">It is built not to. Answers are written only from retrieved facts and cited. In the benchmark all 30 unanswerable questions were refused, and in a check on a real mailbox 4 of 4 questions with no answer in the data got "I don't have that information". It can still be too cautious: a few phrasings of answerable questions wrongly abstain.</p></div></div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-btn" onclick="toggleFaq(this)">
-          <span class="faq-q">Which apps are supported?</span>
-          <span class="faq-chevron"><svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Thread supports 1,000+ apps including Gmail, Slack, Notion, Google Drive, GitHub, Linear, HubSpot, Jira, Confluence, Asana, Microsoft Teams, Salesforce, and many more.</p></div></div>
+        <button class="faq-btn" onclick="toggleFaq(this)"><span class="faq-q">What happens when information changes?</span><span class="faq-sign">+</span></button>
+        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">The new fact becomes current and the old one is kept as history, linked to what replaced it. Which one is current follows the date of the source, so a late sync of an older email does not overwrite a newer fact.</p></div></div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-btn" onclick="toggleFaq(this)">
-          <span class="faq-q">Will my AI costs spiral out of control?</span>
-          <span class="faq-chevron"><svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">No. Thread is built with token efficiency at its core. Our RAG pipeline retrieves only the top-K relevant chunks, trims context to fit your query, and deduplicates semantically similar passages before they reach the AI model. Most queries use a fraction of a full context window. You pay for precision, not volume.</p></div></div>
+        <button class="faq-btn" onclick="toggleFaq(this)"><span class="faq-q">How fresh is the data?</span><span class="faq-sign">+</span></button>
+        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">A scheduled job syncs every connected account about every 15 minutes, fetching only what changed since the last successful pass. A newly connected app is synced right away. It is polling, so data can be up to about 15 minutes behind.</p></div></div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-btn" onclick="toggleFaq(this)">
-          <span class="faq-q">What happens to my data if I cancel?</span>
-          <span class="faq-chevron"><svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Your data is yours. When you cancel, you can export everything and we permanently delete it from our servers within 30 days. No lock-in, no hostage data.</p></div></div>
+        <button class="faq-btn" onclick="toggleFaq(this)"><span class="faq-q">Is my data private?</span><span class="faq-sign">+</span></button>
+        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Data synced from your own accounts is private to you by default, workspaces are isolated by row-level security, and every search is recorded in an audit ledger. Answers are produced by third-party model providers, so the relevant text is sent to them to be processed.</p></div></div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-btn" onclick="toggleFaq(this)">
-          <span class="faq-q">Can I control who sees what?</span>
-          <span class="faq-chevron"><svg viewBox="0 0 10 6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"/></svg></span>
-        </button>
-        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">Yes. Thread has granular role-based access control. Sensitive data can be restricted to specific teams or individuals, and admins have full visibility over access logs.</p></div></div>
+        <button class="faq-btn" onclick="toggleFaq(this)"><span class="faq-q">Is this a paid product?</span><span class="faq-sign">+</span></button>
+        <div class="faq-body"><div class="faq-body-inner"><p class="faq-a">No. Thread is an open portfolio project, so there is no billing and no plans. The code, benchmarks and design notes are on <a href="https://github.com/JaiAdithya2004/Thread-AI">GitHub</a>.</p></div></div>
       </div>
 
     </div>
@@ -1311,8 +308,7 @@ function toggleFaq(btn) {
   var item = btn.closest('.faq-item');
   var body = item.querySelector('.faq-body');
   var isOpen = item.classList.contains('open');
-  // close all
-  document.querySelectorAll('.faq-item.open').forEach(function(el) {
+  document.querySelectorAll('.faq-item.open').forEach(function (el) {
     el.classList.remove('open');
     el.querySelector('.faq-body').style.maxHeight = '0';
   });
@@ -1323,32 +319,30 @@ function toggleFaq(btn) {
 }
 </script>
 
-<!-- CTA -->
 <div class="cta-band">
-  <h2>Your team is losing hours.<br/>Every. Single. Day.</h2>
-  <p>Join the teams who stopped searching and started knowing. Get started in minutes - it's free.</p>
+  <h2>Try it on your own mail</h2>
+  <p>Connect Gmail, GitHub or Google Calendar and ask a question.</p>
   <div class="cta-actions">
-    <a href="/app" class="btn btn-white btn-xl">Start for free →</a>
-    <a href="mailto:hello@thread.com" class="btn btn-outline-white btn-xl">Talk to us</a>
+    <a href="/app" class="btn btn-light">Open the app</a>
   </div>
 </div>
 
-<!-- FOOTER -->
 <footer>
   <div class="footer-inner">
     <div class="footer-top">
       <div>
         <a href="#" class="footer-logo"><span class="brand-wordmark">Thread</span></a>
-        <p class="footer-tagline">Your company's second brain. Ask anything, get answers from every tool your team uses.</p>
+        <p class="footer-tagline">AI memory for teams. Cited answers, with the history of what changed.</p>
       </div>
       <div class="footer-col">
-        <h4>Product</h4>
-        <ul><li><a href="#features">Features</a></li><li><a href="#integrations">Integrations</a></li><li><a href="#pricing">Pricing</a></li><li><a href="/app">Dashboard</a></li></ul>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="/app">Open the app</a></li>
+          <li><a href="https://github.com/JaiAdithya2004/Thread-AI">GitHub</a></li>
+        </ul>
       </div>
     </div>
-    <div class="footer-bottom">
-      <span class="footer-copy">© 2025 Thread. All rights reserved.</span>
-    </div>
+    <div class="footer-bottom">An open portfolio project.</div>
   </div>
 </footer>
 
