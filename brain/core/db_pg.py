@@ -120,11 +120,50 @@ def connect():
 _migrated = False
 
 
+def _schema_version() -> str:
+    """Fingerprint of the migration code: it changes whenever the migration does,
+    so a new deploy re-runs it without anyone remembering to bump a number."""
+    import hashlib, inspect
+    return hashlib.sha256(inspect.getsource(_apply_schema).encode()).hexdigest()[:16]
+
+
+def _schema_is_current(conn, version: str) -> bool:
+    cur = conn.cursor()
+    try:
+        cur.execute("SELECT 1 FROM schema_meta WHERE version = %s", (version,))
+        return cur.fetchone() is not None
+    except Exception:              # no schema_meta yet: a fresh or older database
+        conn.rollback()
+        return False
+    finally:
+        cur.close()
+
+
 def migrate(conn):
-    """Idempotent schema setup: extensions, tables, indexes, RLS. Runs once per process."""
+    """Bring the schema up to date. Runs once per process, and does nothing at all
+    when this database already has this version of it.
+
+    The full migration is ~100 statements, which took 27 seconds against a remote
+    database. A serverless host starts a new process for each cold start, so users
+    paid that on their first request."""
     global _migrated
     if _migrated:
         return
+    version = _schema_version()
+    if _schema_is_current(conn, version):
+        _migrated = True
+        return
+    _apply_schema(conn)
+    cur = conn.cursor()
+    cur.execute("INSERT INTO schema_meta (version) VALUES (%s) ON CONFLICT DO NOTHING", (version,))
+    conn.commit()
+    cur.close()
+    _migrated = True
+
+
+def _apply_schema(conn):
+    """Idempotent schema setup: extensions, tables, indexes, RLS."""
+    global _migrated
     cur = conn.cursor()
 
     # Extensions
@@ -848,9 +887,14 @@ def migrate(conn):
             ON webhook_subscriptions(workspace_id, source, active);
     """)
 
+    # Which versions of this function have run (see migrate). RLS with no policy
+    # keeps it closed to Supabase's public API; the owner still reads and writes it.
+    cur.execute("CREATE TABLE IF NOT EXISTS schema_meta "
+                "(version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT now());")
+    cur.execute("ALTER TABLE schema_meta ENABLE ROW LEVEL SECURITY;")
+
     conn.commit()
     cur.close()
-    _migrated = True
 
     # Warn if HNSW vector index is missing — searches degrade to sequential scan
     try:

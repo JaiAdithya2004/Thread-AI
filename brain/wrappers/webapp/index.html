@@ -580,7 +580,7 @@ details.answer-sources{border-top:none}
       <div style="padding:16px 24px 12px;border-bottom:1px solid var(--hairline);display:flex;gap:10px;align-items:center;background:var(--canvas)">
         <div style="position:relative;flex:1">
           <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
-          <input id="appSearch" placeholder="Search 1,000+ apps…" oninput="_filterApps()" style="width:100%;padding:8px 12px 8px 34px;background:var(--surface-soft);border:1px solid var(--hairline);color:var(--ink);border-radius:8px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box">
+          <input id="appSearch" placeholder="Search apps…" oninput="_filterApps()" style="width:100%;padding:8px 12px 8px 34px;background:var(--surface-soft);border:1px solid var(--hairline);color:var(--ink);border-radius:8px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box">
         </div>
         <span style="font-size:11px;color:var(--muted);white-space:nowrap">Connected apps sync automatically</span>
       </div>
@@ -1619,11 +1619,22 @@ window.addEventListener('focus', () => {
   if (_HUB.loaded && document.getElementById('tab-connections')?.classList.contains('active')) loadIntegrationsHub();
 });
 
+// Only apps that have been run against a real account are offered. The catalog holds
+// many more, but an untested connector that quietly syncs nothing is worse than none.
+// Add a slug here once its data and coverage have been checked.
+const _TESTED_APPS = new Set(['gmail', 'googlecalendar', 'github']);
+
+// Already-connected apps always show, so they can be disconnected.
+function _offeredApps() {
+  return _HUB.allApps.filter(a => _TESTED_APPS.has(a.slug) || _HUB.connected[a.slug]);
+}
+
 function _renderCatFilters() {
   const wrap = document.getElementById('catFilters');
   if (!wrap) return;
   wrap.innerHTML = '';
-  _DISPLAY_CATS.forEach(cat => {
+  const present = new Set(_offeredApps().map(a => a.cat));
+  _DISPLAY_CATS.filter(c => c === 'All' || present.has(c)).forEach(cat => {
     const chip = document.createElement('button');
     const key = cat === 'All' ? 'all' : cat;
     const active = _HUB.activeCat === key;
@@ -1638,7 +1649,7 @@ function _filterApps() {
   const q = (document.getElementById('appSearch')?.value || '').toLowerCase().trim();
   const cat = _HUB.activeCat;
 
-  const filtered = _HUB.allApps.filter(app => {
+  const filtered = _offeredApps().filter(app => {
     const matchQ = !q || app.name.toLowerCase().includes(q) || app.slug.includes(q);
     const matchCat = cat === 'all' || app.cat === cat;
     return matchQ && matchCat;
