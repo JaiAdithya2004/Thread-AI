@@ -8,7 +8,7 @@ All callers import from this module.
 # plan limits, usage reporting, backfill and the dead-letter endpoints.
 BACKEND = "postgres"
 
-from brain.core.db_pg import (  # noqa: F401
+from brain.core.db_pg import (  # noqa: F401, E402
     connect,
     migrate,
     save_episode,

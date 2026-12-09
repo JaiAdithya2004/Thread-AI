@@ -169,8 +169,8 @@ def normalize_github(data: dict, now: str) -> list:
             continue
         label = "PR" if kind == "pr" else "Issue"
         state = "merged" if item.get("merged_at") else (item.get("state") or "")
-        labels = ", ".join(l.get("name", "") for l in (item.get("labels") or [])
-                           if isinstance(l, dict))
+        labels = ", ".join(lb.get("name", "") for lb in (item.get("labels") or [])
+                           if isinstance(lb, dict))
         assignees = ", ".join(a.get("login", "") for a in (item.get("assignees") or [])
                               if isinstance(a, dict))
         head = f"{label} {repo}#{number}: {title} [{state}]"

@@ -3,7 +3,9 @@
 Composio's list endpoint returns configs flat (`id`). The code read the wrapped
 form, so every app that already had a config failed with KeyError: 'auth_config'.
 """
+import pytest
 from brain.core.connectors import composio as c
+from brain.core import resilience as r
 
 
 def test_existing_flat_config_is_reused(monkeypatch):
@@ -35,8 +37,6 @@ def test_creates_when_none_exists(monkeypatch):
 
 
 # ── circuit breaker behaviour ────────────────────────────────────────────────
-import pytest
-from brain.core import resilience as r
 
 
 class _Resp:

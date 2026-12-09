@@ -12,11 +12,13 @@ class FakeBrain:
         self.conn = mock.Mock()
     def backfill(self, source, team_id=None, app=None):
         self.calls.append(("backfill", app))
-        if app in self.fail: raise RuntimeError("boom")
+        if app in self.fail:
+            raise RuntimeError("boom")
         return {"episodes": 5, "facts": 0}
     def sync(self, source, team_id=None, since=None, app=None):
         self.calls.append(("sync", app, since))
-        if app in self.fail: raise RuntimeError("boom")
+        if app in self.fail:
+            raise RuntimeError("boom")
         return {"new_episodes": 1, "new_facts": 0}
 
 

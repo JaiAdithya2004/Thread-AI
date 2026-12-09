@@ -130,7 +130,8 @@ _migrate_blocked_until = 0.0     # set when an update had to give up because of 
 def _schema_version() -> str:
     """Fingerprint of the migration code: it changes whenever the migration does,
     so a new deploy re-runs it without anyone remembering to bump a number."""
-    import hashlib, inspect
+    import hashlib
+    import inspect
     return hashlib.sha256(inspect.getsource(_apply_schema).encode()).hexdigest()[:16]
 
 

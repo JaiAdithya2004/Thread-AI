@@ -8,7 +8,6 @@ Regression tests for the defects found while documenting the architecture:
   and the callback trusts nothing else.
 - Signup takes the user id from the verified session, not from the request body.
 """
-import time
 import unittest.mock as mock
 from urllib.parse import parse_qs, urlparse
 

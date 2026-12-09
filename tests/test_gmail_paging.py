@@ -14,7 +14,8 @@ def test_pages_are_followed_until_gmail_has_no_more():
     seq = [_page(1, "t1"), _page(2, "t2"), _page(3)]
     calls = []
     def fake(slug, args, entity_id="x"):
-        calls.append(dict(args)); return seq[len(calls) - 1]
+        calls.append(dict(args))
+        return seq[len(calls) - 1]
     with mock.patch.object(c, "execute_action", side_effect=fake):
         pages = list(c._gmail_pages({"query": "category:primary"}, "u", None))
     assert len(pages) == 3
@@ -25,7 +26,8 @@ def test_pages_are_followed_until_gmail_has_no_more():
 def test_incremental_keeps_primary_filter_and_starts_a_day_early():
     seen = {}
     def fake(slug, args, entity_id="x"):
-        seen.update(args); return _page(1)
+        seen.update(args)
+        return _page(1)
     since = datetime.datetime(2026, 11, 10, 8, 0)
     with mock.patch.object(c, "execute_action", side_effect=fake):
         list(c._gmail_pages({"query": "category:primary"}, "u", since))

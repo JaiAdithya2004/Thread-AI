@@ -13,7 +13,6 @@ import hashlib
 import json
 import math
 import re
-import unittest.mock as mock
 from pathlib import Path
 
 import pytest
@@ -113,7 +112,8 @@ def test_token_matching_is_word_bounded():
 
 def test_pool_sums_counts_and_keeps_range():
     from evals.e2e import pool
-    p = lambda k, n: {"k": k, "n": n, "value": k / n, "ci95": [0, 1]}
+    def p(k, n):
+        return {"k": k, "n": n, "value": k / n, "ci95": [0, 1]}
     runs = [{"metrics": {"s": {"a": p(8, 10), "ops": 4}}}, {"metrics": {"s": {"a": p(6, 10), "ops": 6}}}]
     out = pool(runs)
     assert (out["s"]["a"]["k"], out["s"]["a"]["n"]) == (14, 20)
@@ -248,7 +248,8 @@ def test_health_is_judged_per_stage():
 
 def test_aggregate_pools_each_section_only_over_runs_where_its_stage_was_valid(tmp_path, capsys):
     from evals.e2e import main
-    p = lambda k, n: {"k": k, "n": n, "value": k / n, "ci95": [0, 1]}
+    def p(k, n):
+        return {"k": k, "n": n, "value": k / n, "ci95": [0, 1]}
     def run(ans_ok, extr_k, ans_k):
         return {"track": "synthetic", "metrics": {
             "health": {"valid": ans_ok, "problems": [], "stages": {

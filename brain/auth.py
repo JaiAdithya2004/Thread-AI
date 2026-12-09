@@ -308,7 +308,11 @@ def _state_secret() -> Optional[bytes]:
 
 def sign_state(payload: dict, ttl_seconds: int = 900) -> str:
     """Seal `payload` into a tamper-evident, expiring token."""
-    import base64, hashlib, hmac, json as _json, time as _time
+    import base64
+    import hashlib
+    import hmac
+    import json as _json
+    import time as _time
     key = _state_secret()
     if not key:
         raise RuntimeError("No signing secret configured for OAuth state.")
@@ -320,7 +324,11 @@ def sign_state(payload: dict, ttl_seconds: int = 900) -> str:
 
 def verify_state(token: str) -> dict:
     """Return the sealed payload, or raise ValueError if forged, malformed or expired."""
-    import base64, hashlib, hmac, json as _json, time as _time
+    import base64
+    import hashlib
+    import hmac
+    import json as _json
+    import time as _time
     key = _state_secret()
     if not key or not token or "." not in token:
         raise ValueError("invalid state")
