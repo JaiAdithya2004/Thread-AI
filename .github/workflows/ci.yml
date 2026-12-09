@@ -10,8 +10,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.11'}
       - run: pip install ruff
       - run: ruff check brain/ tests/ --select=E,W,F --ignore=E501
@@ -19,8 +19,8 @@ jobs:
   typecheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.11'}
       - run: pip install pyright
       - run: pyright brain/ --pythonversion 3.11 || true  # non-blocking for now
@@ -31,8 +31,8 @@ jobs:
       BRAIN_ENV: development
       BRAIN_DEV_BYPASS: 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.11'}
       - run: pip install -r requirements.txt
       - run: pip install -e .
@@ -66,8 +66,8 @@ jobs:
       BRAIN_ENV: development
       BRAIN_DEV_BYPASS: 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.11'}
       - run: pip install -r requirements.txt
       - name: Run migrations
@@ -96,8 +96,8 @@ jobs:
       BRAIN_ENV: development
       BRAIN_DEV_BYPASS: 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.11'}
       - run: pip install -r requirements.txt
       - name: Run isolation suite (must be 100%)
@@ -109,7 +109,7 @@ jobs:
   secret-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: {fetch-depth: 0}
       - name: Scan for secrets
         uses: gitleaks/gitleaks-action@v2.3.7
@@ -119,8 +119,8 @@ jobs:
   dependency-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: '3.11'}
       - run: pip install pip-audit
       - run: pip-audit -r requirements.txt --ignore-vuln PYSEC-2022-42974 || true

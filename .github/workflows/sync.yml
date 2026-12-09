@@ -40,11 +40,14 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       BRAIN_KEY_ENCRYPTION_KEY: ${{ secrets.BRAIN_KEY_ENCRYPTION_KEY }}
       BRAIN_ENV:         production
+      # Name the model: with OPENROUTER_API_KEY set, the default is an
+      # OpenRouter model, whichever key actually has quota.
+      BRAIN_LLM_MODEL:   gemini/gemini-2.5-flash
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
           cache: pip
