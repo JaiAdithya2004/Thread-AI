@@ -64,6 +64,14 @@ Measured, not asserted. Method, full tables and caveats are in [docs/EVALUATION.
 | Questions answered correctly | 26/28 |
 | Prompt-injection attempts resisted | 3/3 |
 
+**Late-arrival benchmark** (14 chains, 30 versions, older data synced after newer; single run)
+
+| Arrival order | Source dates ignored | Source dates used |
+|---|---|---|
+| In order | 14/14 chains correct | 14/14 |
+| Newest first | **0/14**, newest fact retired in every chain | **14/14** |
+| Shuffled | **1/14**, newest fact retired in 13 chains | **14/14** |
+
 **Live workspace audit** (one real workspace, Gmail + GitHub + Calendar, 2026-12-09)
 
 | Measure | Result |
@@ -76,13 +84,13 @@ Measured, not asserted. Method, full tables and caveats are in [docs/EVALUATION.
 | Sync health | all member and app checkpoints fresh, 0 failures |
 | Wasted extraction calls | 106 of 208 items produced no facts |
 
-**Test suite:** **477 automated tests pass** (10 skipped when optional services are unavailable), covering ingestion, extraction, reconciliation, retrieval, authentication, isolation, privacy, KPIs, invites and the API. Browser and load suites exist but were not run for this figure. Tenant-isolation and row-level-security checks are hard CI gates.
+**Test suite:** **495 automated tests pass** (10 skipped when optional services are unavailable), covering ingestion, extraction, reconciliation, retrieval, authentication, isolation, privacy, KPIs, invites and the API. Browser and load suites exist but were not run for this figure. Tenant-isolation and row-level-security checks are hard CI gates.
 
 **Not measured yet:** more than one real user, concurrent load, extraction F1 on large real corpora, and any independently written question set. The live audit questions were written by the workspace owner.
 
 ## Known limitations
 
-- **Recency uses processing time, not event time.** Older data synced late could replace newer data. Planned fix: compare the source dates.
+- **Recency follows the source date.** When two facts are updates of each other, the one from the later email, event or commit is current, even if it was synced first. Measured on a late-arrival benchmark with synthetic dates; missing or wrong real timestamps fall back to the old behaviour and are untested.
 - **Future-dated changes** ("the price *will* rise in January") can retire today's fact too early.
 - **Sync is polling.** Fresh data can be up to ~15 minutes old, GitHub sync is capped at 50 repos and ignores comments, and the calendar is mostly noise (54 of 67 events produced no facts).
 - **Connector data is private per member,** so a founder sees teammates' items only if sharing is turned on. This is a product decision still open.

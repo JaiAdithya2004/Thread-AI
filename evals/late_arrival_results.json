@@ -1,0 +1,395 @@
+{
+  "meta": {
+    "date": "2026-12-09",
+    "git": "b386a21",
+    "judge_model": "gemini/gemini-2.5-flash",
+    "embed_model": "gemini-embedding-001",
+    "chains": 14,
+    "versions": 30,
+    "base_facts": 44,
+    "runs": 1,
+    "judge_calls": 180,
+    "judge_retries": 12
+  },
+  "runs": [
+    {
+      "in_order/ignore_dates": {
+        "chains_fully_correct": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_current": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_retired": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "chains_with_a_stale_version_still_current": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "version_status_correct": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "versions_stored": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "base_facts_wrongly_invalidated": 0,
+        "wrong_chains": []
+      },
+      "in_order/use_dates": {
+        "chains_fully_correct": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_current": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_retired": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "chains_with_a_stale_version_still_current": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "version_status_correct": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "versions_stored": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "base_facts_wrongly_invalidated": 0,
+        "wrong_chains": []
+      },
+      "reversed/ignore_dates": {
+        "chains_fully_correct": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "latest_version_current": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "latest_version_retired": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "chains_with_a_stale_version_still_current": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "version_status_correct": {
+          "k": 2,
+          "n": 30,
+          "value": 0.0667,
+          "ci95": [
+            0.018,
+            0.213
+          ]
+        },
+        "versions_stored": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "base_facts_wrongly_invalidated": 0,
+        "wrong_chains": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c05",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14"
+        ]
+      },
+      "reversed/use_dates": {
+        "chains_fully_correct": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_current": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_retired": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "chains_with_a_stale_version_still_current": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "version_status_correct": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "versions_stored": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "base_facts_wrongly_invalidated": 0,
+        "wrong_chains": []
+      },
+      "shuffled/ignore_dates": {
+        "chains_fully_correct": {
+          "k": 1,
+          "n": 14,
+          "value": 0.0714,
+          "ci95": [
+            0.013,
+            0.315
+          ]
+        },
+        "latest_version_current": {
+          "k": 1,
+          "n": 14,
+          "value": 0.0714,
+          "ci95": [
+            0.013,
+            0.315
+          ]
+        },
+        "latest_version_retired": {
+          "k": 13,
+          "n": 14,
+          "value": 0.9286,
+          "ci95": [
+            0.685,
+            0.987
+          ]
+        },
+        "chains_with_a_stale_version_still_current": {
+          "k": 13,
+          "n": 14,
+          "value": 0.9286,
+          "ci95": [
+            0.685,
+            0.987
+          ]
+        },
+        "version_status_correct": {
+          "k": 4,
+          "n": 30,
+          "value": 0.1333,
+          "ci95": [
+            0.053,
+            0.297
+          ]
+        },
+        "versions_stored": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "base_facts_wrongly_invalidated": 0,
+        "wrong_chains": [
+          "c01",
+          "c02",
+          "c03",
+          "c04",
+          "c06",
+          "c07",
+          "c08",
+          "c09",
+          "c10",
+          "c11",
+          "c12",
+          "c13",
+          "c14"
+        ]
+      },
+      "shuffled/use_dates": {
+        "chains_fully_correct": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_current": {
+          "k": 14,
+          "n": 14,
+          "value": 1.0,
+          "ci95": [
+            0.785,
+            1.0
+          ]
+        },
+        "latest_version_retired": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "chains_with_a_stale_version_still_current": {
+          "k": 0,
+          "n": 14,
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.215
+          ]
+        },
+        "version_status_correct": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "versions_stored": {
+          "k": 30,
+          "n": 30,
+          "value": 1.0,
+          "ci95": [
+            0.886,
+            1.0
+          ]
+        },
+        "base_facts_wrongly_invalidated": 0,
+        "wrong_chains": []
+      }
+    }
+  ]
+}

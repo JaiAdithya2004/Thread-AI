@@ -326,6 +326,7 @@ def _reconcile_into(conn, ws, fact: dict, embedding, ep: dict) -> bool:
         team_id=(ep.get("team_id") or "shared"),
         owner_id=ep.get("owner_id"),
         episode_id=ep.get("id"),
+        event_at=ep.get("occurred_at"),
     )
     if decision.duplicate_of:
         print(f"[extract] dedup: merged with {decision.duplicate_of}", file=sys.stderr)
@@ -400,6 +401,7 @@ def _save(conn, ws, f: dict, ep: dict, embedding: list):
         "owner_id":     owner_id,
     }
 
+    f["_event_at"] = ep.get("occurred_at")      # when the source was written; used for supersession order
     _save_atomic(conn, ws, fact_dict, f, embedding)
 
 
@@ -437,11 +439,12 @@ def _save_atomic(conn, ws, fact_dict: dict, raw_fact: dict, embedding: list):
         #    replaced by this one. The model-supplied `supersedes` hint with an
         #    exact subject match is kept as a fallback for what it can still catch.
         decision = raw_fact.get("_reconciled")
-        if decision is not None and decision.supersedes:
+        replaced = bool(decision is not None and (decision.supersedes or decision.superseded_by))
+        if replaced:
             reconcile.apply(conn, ws, fid, decision, _now())
         elif raw_fact.get("supersedes"):
-            _supersede(conn, ws, raw_fact.get("subject"), fid)
-        if decision is not None and decision.in_tension and not decision.supersedes:
+            _supersede(conn, ws, raw_fact.get("subject"), fid, raw_fact.get("_event_at"))
+        if decision is not None and decision.in_tension and not replaced:
             reconcile.apply(conn, ws, fid, decision, _now())
 
         # 3. Conflict detection: add in_tension_with edges
@@ -463,19 +466,30 @@ def _save_atomic(conn, ws, fact_dict: dict, raw_fact: dict, embedding: list):
         raise
 
 
-def _supersede(conn, ws, subject: str, new_fid: str):
-    """Invalidate the most-recent valid fact with the same subject and record a supersedes edge."""
+def _supersede(conn, ws, subject: str, new_fid: str, new_at=None):
+    """Invalidate the most-recent valid fact with the same subject and record a supersedes edge.
+
+    `new_at` is when the new fact's source was written. If the fact being replaced
+    comes from a LATER source, the new fact is the stale one: it is kept as history,
+    already out of date, instead of retiring the newer fact."""
     cur = conn.cursor()
     cur.execute(
-        "SELECT id FROM facts WHERE workspace_id=%s AND subject=%s "
-        "AND invalidated_at IS NULL AND id!=%s ORDER BY introduced_at DESC LIMIT 1",
+        "SELECT f.id, (SELECT e.occurred_at FROM episodes e WHERE e.id = f.episode_id) AS event_at "
+        "FROM facts f WHERE f.workspace_id=%s AND f.subject=%s "
+        "AND f.invalidated_at IS NULL AND f.id!=%s ORDER BY f.introduced_at DESC LIMIT 1",
         (ws, subject, new_fid)
     )
     row = cur.fetchone()
     cur.close()
-    if row:
-        db.invalidate_fact(conn, ws, row["id"], _now())
-        db.add_edge(conn, ws, new_fid, row["id"], "supersedes")
+    if not row:
+        return
+    new_ts, old_ts = reconcile._ts(new_at), reconcile._ts(row["event_at"])
+    if new_ts is not None and old_ts is not None and new_ts < old_ts:
+        db.invalidate_fact(conn, ws, new_fid, old_ts.isoformat())
+        db.add_edge(conn, ws, row["id"], new_fid, "supersedes")
+        return
+    db.invalidate_fact(conn, ws, row["id"], _now())
+    db.add_edge(conn, ws, new_fid, row["id"], "supersedes")
 
 
 def _detect_conflicts(conn, ws, f: dict, new_fid: str, workspace_id: str):

@@ -15,7 +15,7 @@ Scope note: layers 1 and 2 use a fictional company so results are reproducible a
 
 ### Test suite
 
-- **477 automated tests pass** (10 skipped when optional services are unavailable), covering ingestion, extraction, reconciliation, retrieval, authentication, tenant isolation, privacy, resilience and the API.
+- **495 automated tests pass** (10 skipped when optional services are unavailable), covering ingestion, extraction, reconciliation, retrieval, authentication, tenant isolation, privacy, resilience and the API.
 - A tenant-isolation suite and a row-level-security check are hard gates in CI. Secret scanning and a dependency audit also run on every push.
 - Browser (Playwright) and load (Locust, k6) suites exist in the repository and were not run for the figures below.
 
@@ -161,7 +161,25 @@ A read-only audit of one real workspace with all three connectors synced (2026-1
 | Questions with no answer in the data | 4 of 4 correctly answered "I don't have that information" |
 | Sync freshness | all four per-member, per-app watermarks updated within the hour; 0 failures |
 
-What this does not show: one user, 121 facts, no concurrent load, and no teammate data. The known recency flaw (below) has not yet produced a wrong replacement, because no late backfill has occurred.
+What this does not show: one user, 121 facts, no concurrent load, and no teammate data. No late backfill has occurred, so the source-date handling has not yet been exercised on real data.
+
+### 3c. Late-arrival benchmark (out-of-order sync)
+
+`evals/late_arrival.py` tests the failure that matters for a synced product: older data arriving after newer data. The 14 chains (30 versions) from the controlled benchmark are given source dates a fortnight apart, then fed through the real save path (embedding, candidate search, LLM judge, apply) in three arrival orders, with and without the source date passed to reconciliation. A chain is correct when its latest version ends up current and every earlier version ends up replaced. 44 unrelated base facts are present as decoys. One run on 2026-12-09, judge `gemini-2.5-flash`, 180 judge calls, 12 transient failures retried (a run aborts rather than scoring a call that returned no verdict).
+
+| Arrival order | Source dates ignored (previous behaviour) | Source dates used (current) |
+|---|---|---|
+| In order, oldest first | 14/14 chains correct | 14/14 |
+| Newest first (a late backfill) | **0/14**; newest fact retired in 14/14 chains; 2/30 versions in the right state | **14/14**; 30/30 versions correct |
+| Shuffled (seeded) | **1/14**; newest fact retired in 13/14 chains; 4/30 versions correct | **14/14**; 30/30 versions correct |
+
+Base facts wrongly retired: 0 in every condition. Versions stored: 30/30 in every condition.
+
+What this shows: with the source date ignored, any out-of-order arrival makes the system discard the current fact almost every time. With it, the in-order case is unchanged and the out-of-order cases are all correct. Limits: one run, so judge variance is not measured (95% Wilson lower bound for 14/14 is 0.78); the corpus is synthetic with clean, evenly spaced dates, so it does not test missing or wrong timestamps (those fall back to the previous behaviour); 14 chains is a small sample.
+
+```bash
+DATABASE_URL=postgresql://postgres:local@localhost:5433/thread python -m evals.late_arrival
+```
 
 ### What the numbers show
 
@@ -191,7 +209,7 @@ What this does not show: one user, 121 facts, no concurrent load, and no teammat
 - 3 runs for the controlled benchmark and 1 for the end-to-end benchmark, on one machine; sample sizes are small (16 updates, 14 chains, 28 end-to-end questions), so intervals are wide.
 - Embeddings occasionally came from a fallback provider (same model) when the primary was rate-limited; a full run on the fallback route gave candidate recall 16/16, supersession precision 0.86 and recall 0.75.
 - **Not measured:** supersession at scale on real data (the live audit saw only 4 replacements), extraction F1 on large real corpora, MCP tool selection, behaviour under concurrent load, production latency, or more than one real user. Questions for the live audit were written by the workspace owner; an independent question set is still missing.
-- **Known engine flaw:** "newer" is decided by when an item was processed, not when it happened, so older data synced late could replace newer data. Not yet fixed.
+- **Source-date supersession is benchmarked on synthetic dates only** (section 3c). The older controlled benchmark's facts carry no source dates, so its figures do not exercise it, and the live audit has too few replacements to either. Missing or wrong real-world timestamps are untested.
 
 ### 4. Regression gate
 

@@ -66,10 +66,52 @@ class _JudgeResult(BaseModel):
     verdicts: list[_Verdict] = []
 
 
+_DATED_PROMPT = """NEW FACT (from a source dated {new_at}):
+{new}
+
+EXISTING FACTS:
+{existing}
+
+For each existing fact choose exactly one relation to the NEW fact. The dates are
+when each source was written, given for context only; do NOT decide which fact is
+newer, that is handled separately.
+- "duplicate":   states the same thing with the same values (a rewording). If one
+                 states a specific the other lacks (an exact date, time, name or
+                 number, e.g. "to Friday" vs "Friday 6 Nov, 3pm"), it is NOT a
+                 duplicate: choose "supersedes".
+- "supersedes":  the two give different values for the same attribute of the same
+                 thing (a changed date, owner, vendor, or decision), so one is an
+                 update of the other.
+- "contradicts": they conflict, but it is unclear one is meant to replace the
+                 other (e.g. two different teams' views, or a proposal and a decision).
+- "unrelated":   about different things, even if the topic is similar.
+
+Prefer "unrelated" when unsure. Never choose "supersedes" unless both facts
+describe the same attribute of the same thing.
+
+Return: {{"verdicts":[{{"id":"<existing id>","relation":"duplicate|supersedes|contradicts|unrelated"}}]}}"""
+
+
+def _ts(value):
+    """A timezone-aware datetime from a datetime or ISO string, or None."""
+    import datetime
+    if value is None or value == "":
+        return None
+    if isinstance(value, str):
+        try:
+            value = datetime.datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if not isinstance(value, datetime.datetime):
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=datetime.timezone.utc)
+
+
 @dataclass
 class Decision:
     duplicate_of: Optional[str] = None
-    supersedes: list = field(default_factory=list)
+    supersedes: list = field(default_factory=list)      # existing facts the NEW fact replaces
+    superseded_by: list = field(default_factory=list)   # [(existing id, its date)] the NEW fact is older than
     in_tension: list = field(default_factory=list)
 
 
@@ -88,6 +130,8 @@ def find_related(conn, ws, embedding, team_id, owner_id=None,
         cur.execute(
             """
             SELECT id, subject, summary, episode_id,
+                   (SELECT e.occurred_at FROM episodes e
+                     WHERE e.id = facts.episode_id) AS event_at,
                    1 - (fact_vec_768 <=> %s::vector) AS similarity
             FROM facts
             WHERE workspace_id = %s
@@ -109,12 +153,24 @@ def find_related(conn, ws, embedding, team_id, owner_id=None,
     return [r for r in rows if float(r["similarity"]) >= min_similarity]
 
 
-def judge(new_summary: str, candidates: list) -> Optional[dict]:
-    """Map candidate id -> relation, or None when the judge could not answer."""
-    existing = "\n".join(f'- id={c["id"]}: {c["summary"]}' for c in candidates)
+def judge(new_summary: str, candidates: list, new_at=None) -> Optional[dict]:
+    """Map candidate id -> relation, or None when the judge could not answer.
+
+    With `new_at` (when the new fact's source was written) the judge is shown each
+    fact's source date and is not told the new fact is the latest. Without it
+    (a fact typed in by hand) the original prompt is used unchanged."""
+    if new_at is not None:
+        def _line(c):
+            d = _ts(c.get("event_at"))
+            return f'- id={c["id"]} (source dated {d.date() if d else "unknown"}): {c["summary"]}'
+        existing = "\n".join(_line(c) for c in candidates)
+        prompt = _DATED_PROMPT.format(new_at=new_at.date(), new=new_summary, existing=existing)
+    else:
+        existing = "\n".join(f'- id={c["id"]}: {c["summary"]}' for c in candidates)
+        prompt = _PROMPT.format(new=new_summary, existing=existing)
     raw = llm.chat_json(
         _SYSTEM,
-        _PROMPT.format(new=new_summary, existing=existing),
+        prompt,
         model=config.EXTRACT_MODEL,
         task_name="reconcile",
     )
@@ -167,8 +223,15 @@ def _log_shadow(conn, ws, team_id, owner_id, fact, candidates, verdicts, decisio
         print(f"[reconcile] shadow log failed (non-fatal): {e}", file=sys.stderr)
 
 
-def reconcile(conn, ws, fact: dict, embedding, team_id, owner_id=None, episode_id=None) -> Decision:
+def reconcile(conn, ws, fact: dict, embedding, team_id, owner_id=None, episode_id=None,
+              event_at=None) -> Decision:
     """Classify `fact` against its nearest existing facts.
+
+    `event_at` is when the new fact's source was written. It decides direction:
+    when the judge says two facts are updates of one another, the one from the
+    LATER source is current. A fact synced late from an older email therefore
+    never retires a fact from a newer one; it is stored as already out of date.
+    Without a date on either side the new fact is taken to be the latest.
 
     `episode_id` is the message the new fact came from. Two facts taken from the
     same message are siblings, not an update and its predecessor, so neither may
@@ -187,7 +250,10 @@ def reconcile(conn, ws, fact: dict, embedding, team_id, owner_id=None, episode_i
     if not candidates:
         return Decision()
 
-    verdicts = judge(fact.get("summary") or "", candidates)
+    new_at = _ts(event_at)
+    # Undated facts (typed in by hand) call the judge exactly as before.
+    verdicts = (judge(fact.get("summary") or "", candidates, new_at=new_at)
+                if new_at is not None else judge(fact.get("summary") or "", candidates))
     decision = Decision()
     if verdicts is None:
         # Judge unavailable: keep the old conservative behaviour. Only a
@@ -206,7 +272,11 @@ def reconcile(conn, ws, fact: dict, embedding, team_id, owner_id=None, episode_i
             if rel == "duplicate" and decision.duplicate_of is None:
                 decision.duplicate_of = c["id"]
             elif rel == "supersedes":
-                decision.supersedes.append(c["id"])
+                c_at = _ts(c.get("event_at"))
+                if new_at is not None and c_at is not None and new_at < c_at:
+                    decision.superseded_by.append((c["id"], c_at))   # the existing one is newer
+                else:
+                    decision.supersedes.append(c["id"])
             elif rel == "contradicts":
                 decision.in_tension.append(c["id"])
 
@@ -221,5 +291,10 @@ def apply(conn, ws, new_fid: str, decision: Decision, now: str) -> None:
     for old in decision.supersedes:
         db.invalidate_fact(conn, ws, old, now)
         db.add_edge(conn, ws, new_fid, old, "supersedes")
+    for newer, when in decision.superseded_by:
+        # The new fact came from an older source than `newer`: keep it for history,
+        # already out of date as of the moment the newer source was written.
+        db.invalidate_fact(conn, ws, new_fid, when.isoformat())
+        db.add_edge(conn, ws, newer, new_fid, "supersedes")
     for other in decision.in_tension:
         db.add_edge(conn, ws, new_fid, other, "in_tension_with")

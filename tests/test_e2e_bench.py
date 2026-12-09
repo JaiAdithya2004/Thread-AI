@@ -164,7 +164,7 @@ def _stub_chat_text(system, user, model=None, task_name=None, **kw):
     return f"{summary} [{fid}]"
 
 
-def _stub_reconcile_judge(new_summary, cands):
+def _stub_reconcile_judge(new_summary, cands, new_at=None):
     m = re.search(r"\((\w+)\)\s*$", new_summary)
     target = CLAIMS.get(m.group(1), {}).get("updates") if m else None
     out = {}

@@ -2480,10 +2480,18 @@ def set_subscription(
     req: SubscriptionRequest,
     identity: Identity = Depends(require_admin),
 ):
-    """Change the workspace subscription plan. Admin only. (MVP: no payment gate.)"""
+    """Change the workspace subscription plan. Admin only.
+
+    There is no billing integration yet, so moving to a paid plan here would hand
+    out paid limits for free. Until payment exists, an admin may only move to the
+    free plan; paid plans are refused unless BRAIN_ALLOW_UNPAID_PLAN_CHANGE=1
+    (local development and tests)."""
     valid_plans = {"plan_free", "plan_team", "plan_business"}
     if req.plan_id not in valid_plans:
         raise HTTPException(400, f"Unknown plan '{req.plan_id}'")
+    if req.plan_id != "plan_free" and os.getenv("BRAIN_ALLOW_UNPAID_PLAN_CHANGE") != "1":
+        raise HTTPException(402, "Paid plans need billing, which is not set up yet. "
+                                 "Contact support to upgrade.")
     from brain.core import db_pg as _pg
     account_id = _resolve_account_id(identity.user_id)
     if not account_id:
@@ -2529,9 +2537,10 @@ def list_dead_letter(
     _identity: Identity = Depends(require_admin),
 ):
     """
-    List dead-letter jobs for this workspace's worker.
+    List dead-letter jobs belonging to the caller's workspace.
     status: 'failed' | 'replayed' | 'discarded'
-    Admin-only.
+    Admin-only. A job is the caller's only if its recorded `ws` matches their
+    workspace; jobs with no workspace (global cron jobs) are not exposed here.
     """
     limit = min(limit, 200)
     offset = max(offset, 0)
@@ -2545,10 +2554,10 @@ def list_dead_letter(
         cur.execute("""
             SELECT id, job_name, kwargs, error, attempts, failed_at, replayed_at, status
             FROM dead_letter_jobs
-            WHERE status = %s
+            WHERE status = %s AND kwargs->>'ws' = %s
             ORDER BY failed_at DESC
             LIMIT %s OFFSET %s
-        """, (status, limit, offset))
+        """, (status, _identity.workspace_id, limit, offset))
         rows = cur.fetchall()
         cur.close()
         return [dict(r) for r in rows]
@@ -2570,8 +2579,9 @@ async def replay_dead_letter(
     try:
         cur = conn.cursor()
         cur.execute(
-            "SELECT job_name, kwargs FROM dead_letter_jobs WHERE id = %s AND status = 'failed'",
-            (job_id,),
+            "SELECT job_name, kwargs FROM dead_letter_jobs "
+            "WHERE id = %s AND status = 'failed' AND kwargs->>'ws' = %s",
+            (job_id, _identity.workspace_id),
         )
         row = cur.fetchone()
         if not row:
@@ -2612,8 +2622,9 @@ def discard_dead_letter(
     try:
         cur = conn.cursor()
         cur.execute(
-            "UPDATE dead_letter_jobs SET status='discarded' WHERE id=%s AND status='failed'",
-            (job_id,),
+            "UPDATE dead_letter_jobs SET status='discarded' "
+            "WHERE id=%s AND status='failed' AND kwargs->>'ws' = %s",
+            (job_id, _identity.workspace_id),
         )
         if cur.rowcount == 0:
             raise HTTPException(404, "Dead-letter job not found or not in 'failed' state")
