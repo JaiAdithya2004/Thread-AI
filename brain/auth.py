@@ -11,9 +11,11 @@ DEV BYPASS:
 """
 import os
 import sys
+import time
 from dataclasses import dataclass
 from typing import List, Optional
 
+import requests
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -244,6 +246,13 @@ def resolve_role(user_id: str, claimed: Optional[str] = None) -> str:
 def _identity_from_clerk_payload(payload: dict) -> Identity:
     user_id = payload.get("sub", "anonymous")
     email = payload.get("email", "")
+    if not email and str(user_id).startswith("user_"):
+        # Clerk's default session token carries no email, and without one a new
+        # sign-up cannot be matched to an invitation. Ask Clerk, and trust only an
+        # address it has verified.
+        profile = clerk_profiles([user_id]).get(user_id) or {}
+        if profile.get("verified"):
+            email = profile.get("email", "")
     # Only `public_metadata` is trusted: it can be written by the backend alone.
     # `unsafe_metadata` is editable by the signed-in user from the browser, so
     # reading a role, team or workspace from it would let anyone grant themselves
@@ -374,6 +383,79 @@ def require_admin(identity: Identity = Depends(get_identity)) -> Identity:
             detail="Admin role required",
         )
     return identity
+
+
+_PROFILE_CACHE: dict = {}          # user_id -> (expires_at, {"name", "email"})
+_PROFILE_TTL = 300
+
+
+def clerk_profiles(user_ids: list) -> dict:
+    """Names and emails for Clerk user ids, as {user_id: {"name", "email"}}.
+
+    Memberships store only the id, and a session token describes only its own
+    user. Any failure returns what is already known, so a page that lists people
+    still loads when Clerk is unreachable."""
+    now = time.time()
+    found, missing = {}, []
+    for uid in user_ids:
+        hit = _PROFILE_CACHE.get(uid)
+        if hit and hit[0] > now:
+            found[uid] = hit[1]
+        elif str(uid).startswith("user_"):
+            missing.append(uid)
+    if not missing or not _CLERK_SECRET_KEY:
+        return found
+    try:
+        resp = requests.get(
+            "https://api.clerk.com/v1/users",
+            headers={"Authorization": f"Bearer {_CLERK_SECRET_KEY}"},
+            params=[("user_id", u) for u in missing[:100]] + [("limit", 100)],
+            timeout=6,
+        )
+        resp.raise_for_status()
+        for user in resp.json():
+            addresses = {e.get("id"): e for e in user.get("email_addresses") or []}
+            primary = addresses.get(user.get("primary_email_address_id")) or next(iter(addresses.values()), {})
+            name = " ".join(p for p in (user.get("first_name"), user.get("last_name")) if p)
+            profile = {
+                "name": name or user.get("username") or "",
+                "email": primary.get("email_address") or "",
+                # Only an address Clerk has confirmed may be used to match an invitation.
+                "verified": (primary.get("verification") or {}).get("status") == "verified",
+            }
+            _PROFILE_CACHE[user["id"]] = (now + _PROFILE_TTL, profile)
+            found[user["id"]] = profile
+    except Exception as exc:
+        print(f"[auth] could not look up member names: {type(exc).__name__}", file=sys.stderr)
+        for uid in missing:            # do not retry on every request while Clerk is down
+            _PROFILE_CACHE[uid] = (now + 60, {"name": "", "email": "", "verified": False})
+    return found
+
+
+def clerk_send_invitation(email: str, redirect_url: str) -> str:
+    """Ask Clerk to email `email` an invitation that opens `redirect_url`.
+
+    Returns "sent", "existing_user" (that address already has an account, so Clerk
+    sends nothing) or "failed". Never raises: the invitation record is already
+    saved, and the link can still be shared by hand."""
+    if not _CLERK_SECRET_KEY:
+        return "failed"
+    try:
+        resp = requests.post(
+            "https://api.clerk.com/v1/invitations",
+            headers={"Authorization": f"Bearer {_CLERK_SECRET_KEY}"},
+            json={"email_address": email, "redirect_url": redirect_url, "notify": True},
+            timeout=10,
+        )
+        if resp.ok:
+            return "sent"
+        codes = {e.get("code") for e in (resp.json().get("errors") or [])} if resp.content else set()
+        if "form_identifier_exists" in codes:
+            return "existing_user"
+        print(f"[auth] invitation not sent: HTTP {resp.status_code} {sorted(c for c in codes if c)}", file=sys.stderr)
+    except Exception as exc:
+        print(f"[auth] invitation not sent: {type(exc).__name__}", file=sys.stderr)
+    return "failed"
 
 
 def require_not_guest(identity: Identity = Depends(get_identity)) -> Identity:

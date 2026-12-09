@@ -394,6 +394,7 @@ class InviteRequest(BaseModel):
     email: str
     role: str = "employee"
     team_id: Optional[str] = None
+    send: bool = True            # email the invitation, or only create the link
 
     def model_post_init(self, __context):
         if len(self.email) > 254:
@@ -939,6 +940,27 @@ def upsert_team_kpi(team_id: str, req: TeamKpiRequest,
         kpi_id = _pg.upsert_team_kpi(
             conn, identity.workspace_id, team_id, req.model_dump())
         return {"ok": True, "id": kpi_id}
+    finally:
+        conn.close()
+
+
+class KpiCurrentRequest(BaseModel):
+    current: str
+
+
+@app.put("/api/teams/{team_id}/kpis/{kpi_id}/current")
+def update_team_kpi_current(team_id: str, kpi_id: str, req: KpiCurrentRequest,
+                            identity: Identity = Depends(require_admin)):
+    """Set a KPI's current value; the change is kept in its history. Admin-only."""
+    value = req.current.strip()
+    if not value or len(value) > 64:
+        raise HTTPException(400, "Enter a value of up to 64 characters")
+    from brain.core import db_pg as _pg
+    conn = _pg.connect()
+    try:
+        if not _pg.update_team_kpi_current(conn, identity.workspace_id, team_id, kpi_id, value):
+            raise HTTPException(404, "KPI not found in this team")
+        return {"ok": True}
     finally:
         conn.close()
 
@@ -1590,6 +1612,11 @@ def sso_provision(request: Request, identity: Identity = Depends(require_not_gue
                   invite_row["account_id"], invite_row["role"], team_id))
             cur.execute("UPDATE invitations SET status='accepted' WHERE id=%s", (invite_row["id"],))
             conn.commit()
+            # This request may already have cached a fallback workspace for the user.
+            from brain import auth as _auth
+            _account_id_cache.pop(identity.user_id, None)
+            _auth._WS_CACHE.pop(identity.user_id, None)
+            _auth._ROLE_CACHE.pop(identity.user_id, None)
             return {"ok": True, "provisioned": True, "via": "invite"}
 
         # No invite — auto-create a personal account
@@ -1728,6 +1755,71 @@ def get_invite(token: str):
         conn.close()
 
 
+@app.post("/api/invite/{token}/join")
+def join_with_invite(token: str, request: Request, identity: Identity = Depends(require_not_guest)):
+    """Join the workspace an invitation is for, as the signed-in user.
+
+    The invitation must be addressed to the email Clerk has verified for this user,
+    so a link that reaches the wrong person does nothing. Safe to call again."""
+    _rl_auth(request)
+    if not token or len(token) > 128:
+        raise HTTPException(400, "Invalid invite token")
+    import json as _json
+    import uuid as _uuid
+    from brain.core import db_pg as _pg
+    conn = _pg.connect()
+    try:
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT id, account_id, email, role, team_ids, status,
+                   (expires_at > now()) AS live
+              FROM invitations WHERE token = %s""", (token,))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(404, "This invite link is not valid")
+        inv = dict(row)
+
+        cur.execute("SELECT 1 FROM memberships WHERE user_id=%s AND account_id=%s AND status='active'",
+                    (identity.user_id, inv["account_id"]))
+        already_member = cur.fetchone() is not None
+        if already_member:
+            return {"ok": True, "joined": False}
+        if inv["status"] != "pending":
+            raise HTTPException(410, "This invite has already been used or revoked")
+        if not inv["live"]:
+            raise HTTPException(410, "This invite has expired. Ask for a new one.")
+        if not identity.email or identity.email.lower() != inv["email"].lower():
+            raise HTTPException(403, f"This invite was sent to {inv['email']}. Sign in with that email address.")
+
+        from brain.core.db_pg import get_plan_for_account, get_seat_count
+        plan = get_plan_for_account(inv["account_id"])
+        if get_seat_count(inv["account_id"]) >= plan.get("max_seats", 1):
+            raise HTTPException(402, "This workspace has no free seats left. Ask the owner to upgrade.")
+
+        team_ids = _json.loads(inv["team_ids"] or "[]")
+        cur.execute("""
+            INSERT INTO memberships (id, user_id, account_id, role, team_id, status)
+            VALUES (%s,%s,%s,%s,%s,'active')
+            ON CONFLICT (user_id, account_id, team_id) DO UPDATE SET status='active'
+        """, (str(_uuid.uuid4()), identity.user_id, inv["account_id"], inv["role"],
+              team_ids[0] if team_ids else None))
+        cur.execute("UPDATE invitations SET status='accepted' WHERE id=%s", (inv["id"],))
+        conn.commit()
+    except HTTPException:
+        raise
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(500, str(e))
+    finally:
+        conn.close()
+    # The newest membership decides the workspace, so forget what was cached.
+    from brain import auth as _auth
+    _account_id_cache.pop(identity.user_id, None)
+    _auth._WS_CACHE.pop(identity.user_id, None)
+    _auth._ROLE_CACHE.pop(identity.user_id, None)
+    return {"ok": True, "joined": True}
+
+
 @app.post("/api/invite/{token}/accept")
 def accept_invite(token: str, req: InviteAcceptRequest, request: Request):
     """Accept an invite: create Supabase user + membership row, mark invite accepted. Public."""
@@ -1855,9 +1947,13 @@ def get_members(
         """, (account_id, limit, offset))
         members = [dict(r) for r in cur.fetchall()]
         cur.close()
-        return members
     finally:
         conn.close()
+    from brain.auth import clerk_profiles
+    profiles = clerk_profiles([m["user_id"] for m in members])
+    for m in members:
+        m.update(profiles.get(m["user_id"], {"name": "", "email": ""}))
+    return members
 
 
 @app.post("/api/members/invite")
@@ -1929,10 +2025,16 @@ def invite_member(
         conn.commit()
         cur.close()
 
-        invite_url = f"{base_url}/?invite={token}"
+        # /app, not /: the landing page has no sign-in and ignores the token.
+        invite_url = f"{base_url}/app?invite={token}"
+        # "sent": Clerk emailed it. "existing_user": that address already has an
+        # account, so nothing was sent and they only need the link. "failed" or
+        # "not_requested": share the link by hand.
+        from brain.auth import clerk_send_invitation
+        delivery = clerk_send_invitation(req.email, invite_url) if req.send else "not_requested"
         # `token` is already embedded in invite_url; returning it separately saves
         # callers from parsing the URL and exposes nothing extra.
-        return {"email": req.email, "role": req.role,
+        return {"email": req.email, "role": req.role, "delivery": delivery,
                 "invite_url": invite_url, "token": token}
     except HTTPException:
         raise

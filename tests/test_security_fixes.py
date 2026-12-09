@@ -32,7 +32,7 @@ def _bare_brain(account_id=None):
 
 def test_plan_without_account_is_the_free_plan():
     plan = _bare_brain()._plan()
-    assert plan["name"] == "free" and plan["max_seats"] == 1
+    assert plan["name"] == "free" and plan["max_seats"] == 5
 
 
 def test_backfill_limit_check_no_longer_raises_import_error():

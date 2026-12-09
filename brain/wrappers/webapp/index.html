@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -216,9 +216,25 @@ details.answer-sources{border-top:none}
 .settings-card-head{padding:14px 20px;border-bottom:1px solid var(--hairline);font-weight:600;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
 .dept-trow{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--hairline-soft)}
 .dept-trow:last-child{border-bottom:none}
+.dept-trow{cursor:pointer;border-bottom:none}
+.dept-trow:hover{background:var(--surface-soft)}
+.team-item{border-bottom:1px solid var(--hairline-soft)}
+.team-item:last-child{border-bottom:none}
+.team-chev{color:var(--ink);font-size:15px;width:14px;flex-shrink:0;text-align:center;transition:transform .15s}
+.dept-trow[aria-expanded=true] .team-chev{transform:rotate(90deg)}
+.dept-detail{padding:4px 20px 18px 44px;display:flex;flex-direction:column;gap:18px;font-size:13px;color:var(--ink)}
+.td-h{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.td-sub{font-weight:400;color:var(--muted)}
+.td-h .btn-sm{margin-left:auto}
+.td-form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.td-form label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.td-kpi{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--hairline-soft)}
+.td-bar{height:6px;max-width:280px;margin-top:6px;background:var(--surface-soft);border-radius:4px;overflow:hidden}
+.td-bar i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.td-bar.done i{background:#2d7a3a}
+.kpi-in{width:100%;padding:7px 10px;border:1px solid var(--hairline);border-radius:6px;background:var(--canvas);color:var(--ink);font:inherit;font-size:12.5px}
 .dept-trow-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .dept-trow-name{font-weight:500;font-size:14px;color:var(--ink);min-width:130px}
-.dept-trow-id{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;min-width:90px}
 .dept-trow-desc{font-size:12px;color:var(--muted);flex:1}
 .env-row{display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid var(--hairline-soft);font-size:13px}
 .env-row:last-child{border-bottom:none}
@@ -305,6 +321,9 @@ details.answer-sources{border-top:none}
 .user-role{font-size:11px;color:var(--muted)}
 .user-signout{font-size:11px;color:var(--muted-soft);text-decoration:underline;background:none;border:none;cursor:pointer;font-family:inherit;padding:0}
 .user-signout:hover{color:var(--error)}
+.user-links{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.user-profile{font-size:11px;color:var(--muted-soft);text-decoration:underline;background:none;border:none;cursor:pointer;font-family:inherit;padding:0}
+.user-profile:hover{color:var(--ink)}
 .brand-wordmark{font-family:'Inter',sans-serif;font-size:22px;font-weight:300;letter-spacing:0.35em;text-transform:uppercase;color:var(--ink);line-height:1;}
 .auth-brand-wordmark{font-family:'Inter',sans-serif;font-size:26px;font-weight:300;letter-spacing:0.35em;text-transform:uppercase;color:var(--ink);line-height:1;display:block;margin:0 auto 16px;}
 </style>
@@ -313,38 +332,8 @@ details.answer-sources{border-top:none}
 
 <!-- AUTH SCREEN (shown until signed in or bypass confirmed) -->
 <div id="authScreen">
-  <!-- Invite accept card (shown only when ?invite=TOKEN in URL) -->
-  <div class="auth-card" id="inviteCard" style="display:none">
-    <div class="auth-head">
-          <span class="auth-brand-wordmark">Thread</span>
-      <h1>You're invited!</h1>
-      <p id="inviteHeadSub">Loading invite details…</p>
-    </div>
-    <div class="auth-body">
-      <div id="inviteLoadingMsg" style="padding:12px 0;text-align:center;color:var(--muted);font-size:13px">Verifying invite link…</div>
-      <div id="inviteAcceptForm" style="display:none;display:flex;flex-direction:column;gap:0">
-        <div class="auth-field">
-          <label>Email</label>
-          <input type="email" id="inviteAcceptEmail" readonly style="background:var(--surface-soft);color:var(--muted);cursor:default">
-        </div>
-        <div class="auth-field">
-          <label>Set your password</label>
-          <input type="password" id="inviteAcceptPassword" placeholder="At least 8 characters" autocomplete="new-password">
-        </div>
-        <div class="auth-field">
-          <label>Confirm password</label>
-          <input type="password" id="inviteAcceptConfirm" placeholder="Repeat password" autocomplete="new-password">
-        </div>
-        <div class="auth-err" id="inviteAcceptErr"></div>
-        <button class="auth-submit" id="inviteAcceptBtn" onclick="acceptInvite()">Join workspace</button>
-      </div>
-      <div id="inviteErrMsg" style="display:none;padding:12px 0;text-align:center">
-        <div style="color:var(--error);font-size:13px;margin-bottom:12px" id="inviteErrText"></div>
-        <a onclick="setAuthTab('signin');document.getElementById('inviteCard').style.display='none';document.getElementById('authCard').style.display='';"
-          style="color:var(--primary);cursor:pointer;font-size:13px;text-decoration:underline">Sign in instead</a>
-      </div>
-    </div>
-  </div>
+  <!-- Shown above the sign-in card when the page was opened from an invite link -->
+  <div id="inviteBanner" style="display:none;max-width:420px;margin:0 auto 14px;padding:12px 14px;border:1px solid var(--hairline);border-radius:10px;background:var(--surface-soft);font-size:13px;color:var(--ink);line-height:1.5"></div>
 
   <!-- Sign-in / Sign-up card -->
   <div class="auth-card" id="authCard">
@@ -520,7 +509,10 @@ details.answer-sources{border-top:none}
       <div class="user-email" id="userEmail">—</div>
       <div class="user-role" id="userRoleLabel">member</div>
     </div>
-    <button class="user-signout" onclick="signOut()">Sign out</button>
+    <div class="user-links">
+      <button class="user-profile" onclick="openProfile()">Profile</button>
+      <button class="user-signout" onclick="signOut()">Sign out</button>
+    </div>
   </div>
 </aside>
 
@@ -660,14 +652,17 @@ details.answer-sources{border-top:none}
             </div>
             <div id="inviteErr" style="font-size:12px;color:var(--error);min-height:16px"></div>
             <div id="inviteResult" style="display:none;background:var(--surface-soft);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px;font-size:12.5px">
-              <div style="font-weight:500;color:var(--ink);margin-bottom:6px">Invite link generated</div>
+              <div id="inviteResultTitle" style="font-weight:500;color:var(--ink);margin-bottom:6px">Invite link</div>
               <div style="display:flex;align-items:center;gap:8px">
                 <input id="inviteLinkBox" readonly style="flex:1;background:var(--canvas);border:1px solid var(--hairline);border-radius:6px;padding:7px 10px;font-size:12px;font-family:monospace;color:var(--ink);outline:none">
                 <button class="btn-sm btn-sync" onclick="copyInviteLink()">Copy</button>
               </div>
-              <p style="margin-top:6px;color:var(--muted);font-size:11.5px">Share this link with the invitee. Expires in 7 days.</p>
+              <p id="inviteResultNote" style="margin-top:6px;color:var(--muted);font-size:11.5px">Expires in 7 days.</p>
             </div>
-            <button class="auth-submit" style="width:auto;align-self:flex-start;padding:9px 20px" onclick="sendInvite()">Generate Invite Link</button>
+            <div style="display:flex;align-items:center;gap:14px">
+              <button class="auth-submit" id="inviteSendBtn" style="width:auto;padding:9px 20px" onclick="sendInvite(true)">Send invite</button>
+              <button class="user-profile" onclick="sendInvite(false)">or just create a link to share</button>
+            </div>
           </div>
         </div>
         <div class="settings-card" id="pendingInvitesCard" style="display:none">
@@ -689,75 +684,16 @@ details.answer-sources{border-top:none}
     </div>
     <div class="tab-body">
       <div class="settings-wrap">
-        <!-- admin-only: departments -->
-        <div class="settings-card admin-only" id="settingsDeptCard">
-          <div class="settings-card-head">
-            Teams
-            <button class="btn-sm btn-sync" id="settingsAddDept">+ New team</button>
-          </div>
-          <div id="deptTable"><div style="padding:20px;color:var(--muted);font-size:13px">No teams yet. Click "+ New team" to create one.</div></div>
-        </div>
-
-        <!-- Goals & KPIs — everyone reads, admins edit. Not .admin-only:
-             employees need to see what their team is working toward. -->
-        <div class="settings-card" id="settingsGoalsCard">
+        <!-- Teams: one card. Click a team to see its mission, KPIs and people.
+             Everyone can read; only admins see the edit controls. -->
+        <div class="settings-card" id="settingsDeptCard">
           <div class="settings-card-head" style="justify-content:space-between">
-            <span>Goals &amp; KPIs</span>
-            <select id="goalsTeamSelect" style="background:var(--canvas);border:1px solid var(--hairline);color:var(--ink);padding:6px 10px;border-radius:8px;font-size:13px;font-family:inherit;outline:none"></select>
+            <span>Teams</span>
+            <button class="btn-sm btn-sync admin-only" id="settingsAddDept">+ New team</button>
           </div>
-          <div style="padding:16px">
-            <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">Mission</label>
-            <textarea id="goalsMission" rows="2" placeholder="What is this team trying to achieve?"
-              style="width:100%;background:var(--canvas);border:1px solid var(--hairline);color:var(--ink);padding:9px 12px;border-radius:8px;font-size:13px;font-family:inherit;outline:none;resize:vertical"></textarea>
-            <div id="goalsMissionActions" style="margin-top:8px;display:none">
-              <button class="btn-sm btn-sync" id="goalsSaveMission">Save mission</button>
-              <span id="goalsMissionMsg" style="font-size:12px;color:var(--muted);margin-left:8px"></span>
-            </div>
-
-            <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between">
-              <label style="font-size:12px;color:var(--muted)">KPIs</label>
-              <button class="btn-sm btn-sync" id="goalsAddKpi" style="display:none">+ Add KPI</button>
-            </div>
-            <div id="goalsKpiList" style="margin-top:8px"></div>
-          </div>
+          <div style="padding:12px 20px 0;font-size:12.5px;color:var(--muted)">A team is a group with its own mission and KPIs. Click a team to open it.</div>
+          <div id="deptTable"><div style="padding:20px;color:var(--muted);font-size:13px">Loading teams…</div></div>
         </div>
-        <!-- Usage & Credits — visible to admins -->
-        <div class="settings-card admin-only" id="settingsCreditsCard">
-          <div class="settings-card-head" style="justify-content:space-between">
-            <span>Usage &amp; Credits</span>
-            <span id="creditsMonthLabel" style="font-size:12px;font-weight:400;color:var(--muted)"></span>
-          </div>
-          <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
-            <!-- Credit bar -->
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px">
-                <span id="creditsUsedLabel">—</span>
-                <span id="creditsPlanLabel">—</span>
-              </div>
-              <div style="background:var(--surface-card);border-radius:6px;height:8px;overflow:hidden">
-                <div id="creditsBar" style="height:100%;background:var(--primary);border-radius:6px;width:0%;transition:width .4s ease"></div>
-              </div>
-              <div id="creditsCaption" style="font-size:11.5px;color:var(--muted-soft);margin-top:6px"></div>
-            </div>
-            <!-- Token + cost summary -->
-            <div style="display:flex;gap:16px;flex-wrap:wrap">
-              <div style="flex:1;min-width:120px;background:var(--surface-card);border-radius:8px;padding:12px 14px">
-                <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Tokens this month</div>
-                <div id="statTokens" style="font-size:18px;font-weight:600;letter-spacing:-0.5px">—</div>
-              </div>
-              <div style="flex:1;min-width:120px;background:var(--surface-card);border-radius:8px;padding:12px 14px">
-                <div style="font-size:11px;color:var(--muted);margin-bottom:4px">AI spend (USD)</div>
-                <div id="statCost" style="font-size:18px;font-weight:600;letter-spacing:-0.5px">—</div>
-              </div>
-              <div style="flex:1;min-width:120px;background:var(--surface-card);border-radius:8px;padding:12px 14px">
-                <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Integration calls</div>
-                <div id="statIntCalls" style="font-size:18px;font-weight:600;letter-spacing:-0.5px">—</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-
         <span id="settingsEmail" style="display:none"></span>
         <span id="settingsRole" style="display:none"></span>
         <span id="settingsAcctType" style="display:none"></span>
@@ -789,13 +725,11 @@ details.answer-sources{border-top:none}
           <span class="chip" data-id="design" data-name="Design">Design</span>
         </div>
       </div>
+      <!-- The ID is made from the name when the team is created; nobody should have to type one. -->
+      <input id="deptIdInput" type="hidden">
       <div class="fgroup">
-        <label>Team ID <span>(lowercase slug, no spaces)</span></label>
-        <input id="deptIdInput" placeholder="e.g. sales" autocomplete="off">
-      </div>
-      <div class="fgroup">
-        <label>Display Name</label>
-        <input id="deptNameInput" placeholder="e.g. Sales Team">
+        <label>Team name</label>
+        <input id="deptNameInput" placeholder="e.g. Sales" autocomplete="off">
       </div>
       <div class="fgroup">
         <label>Description <span>(optional)</span></label>
@@ -1222,15 +1156,49 @@ function showAuthScreen() {
   _authToken = null;
 }
 
+let _pillRole = 'member';
+
+// Shows the person's name if they have set one, otherwise their email.
+function _drawUserPill(email) {
+  const name = (_clerk && _clerk.user && _clerk.user.fullName) || '';
+  const shown = name || email || 'local';
+  const el = document.getElementById('userEmail');
+  el.textContent = shown;
+  el.title = name && email ? email : '';
+  document.getElementById('userRoleLabel').textContent = _pillRole;
+  document.getElementById('userAvatar').textContent = (shown[0] || '?').toUpperCase();
+  document.getElementById('userPill').style.display = 'flex';
+}
+
 function showApp(user) {
   document.getElementById('authScreen').classList.add('hidden');
-  const email = user?.email || 'local';
-  const role  = user?.user_metadata?.role || (_authToken==='dev-bypass'?'admin':'member');
-  document.getElementById('userEmail').textContent = email;
-  document.getElementById('userRoleLabel').textContent = role;
-  document.getElementById('userAvatar').textContent = email[0].toUpperCase();
-  document.getElementById('userPill').style.display = 'flex';
+  _pillRole = user?.user_metadata?.role || (_authToken==='dev-bypass'?'admin':'member');
+  _drawUserPill(user?.email || 'local');
   // loadApp() is called from main() and handles /api/me + account_type UI
+}
+
+// Clerk's own profile window: name, email, password, photo and devices.
+let _profileWatching = false;
+function openProfile() {
+  if (!_clerk || !_clerk.openUserProfile) { toast('Profile is only available when signed in', 'err'); return; }
+  if (!_profileWatching) {
+    _profileWatching = true;
+    _clerk.addListener(({user}) => {
+      if (user) _drawUserPill(user.primaryEmailAddress?.emailAddress || '');
+    });
+  }
+  _clerk.openUserProfile();
+}
+
+// A server error as one plain sentence: the JSON wrapper and any "[account=...]" detail removed.
+function _friendlyError(e, fallback) {
+  let msg = String((e && e.message) || fallback || 'Something went wrong');
+  try {
+    const j = JSON.parse(msg);
+    const inner = j.error || j.detail;
+    if (typeof inner === 'string') msg = inner;
+  } catch (_) {}
+  return msg.replace(/\s*\[[^\]]*\]\s*$/, '');
 }
 
 // ── api ───────────────────────────────────────────────────────────────────────
@@ -1428,7 +1396,9 @@ async function loadConnectedSources(){
 
 // The user's real connections, from the server. Only fully connected accounts
 // count: one whose sign-in is still open in another tab is not connected yet.
-async function _refreshConnected(){
+// `onConnected` lets a caller draw as soon as the connections are known, without
+// also waiting for the slower coverage request.
+async function _refreshConnected(onConnected){
   try{
     const items = await api.get('/api/composio/connected');
     const live = {};
@@ -1443,6 +1413,7 @@ async function _refreshConnected(){
       }
     });
     _HUB.connected = live;
+    if (onConnected) onConnected();
     // How complete each connected app's data is (stored, date range, facts, status).
     try {
       const cov = await api.get('/api/coverage');
@@ -1607,11 +1578,18 @@ const _DISPLAY_CATS = ['All','Collaboration','CRM','Project Mgmt','Dev Tools','E
 function _appDisplayCat(app) { return app.cat || 'Other'; }
 
 async function loadIntegrationsHub() {
-  document.getElementById('appsLoading').style.display = 'none';
-  await _refreshConnected();          // always re-read: connecting happens in another tab
-  _renderCatFilters();
-  _filterApps();
-  _HUB.loaded = true;
+  const loading = document.getElementById('appsLoading');
+  const draw = () => {
+    loading.style.display = 'none';
+    _renderCatFilters();
+    _filterApps();
+    _HUB.loaded = true;
+  };
+  // Show what we already know at once; on the first visit say we are loading
+  // rather than leave the page blank.
+  if (_HUB.loaded) draw(); else loading.style.display = 'block';
+  await _refreshConnected(draw);      // always re-read: connecting happens in another tab
+  draw();                             // again, in case a sync failure came in
 }
 
 // Coming back from the provider's sign-in tab: show the new connection without a reload.
@@ -1679,18 +1657,11 @@ function _filterApps() {
 }
 
 function _coverageHtml(slug) {
+  // Healthy sync needs no commentary; only a failure is worth the user's attention.
   const c = (_HUB.coverage || {})[slug];
-  if (!c) return `<div style="font-size:11px;color:var(--muted)">Waiting for the first sync…</div>`;
-  const label = {complete:['✓ Complete','#2d7a3a'], processing:['Processing…','#9a6b00'],
-                 partial:['Partial — more to fetch','#c64545'], failed:['Failed','#c64545'],
-                 unverified:['Not verified complete','var(--muted)']}[c.status] || ['', 'var(--muted)'];
-  const d = v => v ? new Date(v).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : '';
-  const range = (c.oldest && c.newest) ? ` · ${d(c.oldest)} – ${d(c.newest)}` : '';
-  const wait = c.pending ? ` · ${c.pending} waiting` : '';
+  if (!c || c.status !== 'failed') return '';
   const tip = c.errors ? ` title="${escHtml(c.errors)}"` : '';
-  return `<div${tip} style="font-size:11px;color:var(--muted);line-height:1.5">
-    ${c.stored} items${range} · ${c.facts} facts${wait}<br>
-    <span style="font-weight:600;color:${label[1]}">${label[0]}</span></div>`;
+  return `<div${tip} style="font-size:11px;font-weight:600;color:#c64545">Sync failed</div>`;
 }
 
 function _buildMarketCard(grid, app, isConnected) {
@@ -1712,15 +1683,10 @@ function _buildMarketCard(grid, app, isConnected) {
     ? `<span style="font-size:10px;font-weight:600;color:#2d7a3a;background:rgba(93,184,114,.12);padding:2px 7px;border-radius:9999px">✓ Connected</span>`
     : `<span style="font-size:10px;color:var(--muted-soft);background:var(--surface-soft);padding:2px 7px;border-radius:9999px">${escHtml(cat)}</span>`;
 
-  const isAdmin = S.me?.is_admin !== false;
+  // Connections belong to the person who made them, so anyone can disconnect theirs.
   const btn = isConnected
-    ? (isAdmin
-        ? `<div style="display:flex;gap:5px">
-            <div style="flex:1;font-size:11px;text-align:center;color:#2d7a3a;padding:5px 0">✓ Auto-sync</div>
-            <button class="btn-sm" style="flex:1;font-size:11px;padding:5px 0;background:#fef2f2;color:#c64545;border:1px solid #fecaca" onclick="_disconnectApp('${escHtml(slug)}',this)">✕ Disconnect</button>
-           </div>`
-        : `<div style="font-size:11px;text-align:center;color:#2d7a3a;padding:5px 0">✓ Active</div>`)
-    : `<button class="btn-sm" style="width:100%;font-size:11px;padding:6px 0;background:var(--surface-soft);color:var(--ink);border:1px solid var(--hairline)" onclick="_connectApp('${escHtml(slug)}','${escHtml(name)}',this)">+ Connect</button>`;
+    ? `<button class="btn-sm" style="width:100%;font-size:11px;padding:6px 0;background:#fef2f2;color:#c64545;border:1px solid #fecaca" onclick="_disconnectApp('${escHtml(slug)}',this)">Disconnect</button>`
+    : `<button class="btn-sm" style="width:100%;font-size:11px;padding:6px 0;background:var(--surface-soft);color:var(--ink);border:1px solid var(--hairline)" onclick="_connectApp('${escHtml(slug)}','${escHtml(name)}',this)">Connect</button>`;
 
   card.innerHTML = `
     <div style="display:flex;align-items:flex-start;gap:10px">
@@ -2364,211 +2330,170 @@ document.getElementById('actTeamFilter').addEventListener('change',()=>loadActiv
 
 // ── settings ──────────────────────────────────────────────────────────────────
 function renderSettings(){
-  const isAdmin = S.me?.is_admin !== false;
-
-  // Admin-only: department list
-  if(isAdmin){
-    const el=document.getElementById('deptTable');
-    if(!S.teams.length){
-      el.innerHTML='<div style="padding:20px;color:var(--muted);font-size:13px">No teams yet. Use "+ New team" to create one.</div>';
-    } else {
-      el.innerHTML=S.teams.map(t=>{
-        const color=teamColor(t.id);
-        return `<div class="dept-trow">
-          <div class="dept-trow-dot" style="background:${color}"></div>
-          <div class="dept-trow-name">${escHtml(t.name)}</div>
-          <div class="dept-trow-id">${escHtml(t.id)}</div>
-          <div class="dept-trow-desc">${escHtml(t.description||'—')}</div>
-        </div>`;
-      }).join('');
-    }
-
-    _loadUsageCredits();
-  }
-
-  // Goals & KPIs render for everyone; only admins get the edit controls.
-  _renderGoalsPanel();
-}
-
-// ── Goals & KPIs ─────────────────────────────────────────────────────────────
-// Admins edit the mission and KPIs; employees see the same values read-only.
-// The server enforces this independently — these controls are a convenience,
-// not the security boundary.
-
-let _goalsTeam = null;
-
-function _goalsIsAdmin(){ return S.me?.is_admin !== false; }
-
-function _renderGoalsPanel(){
-  const card = document.getElementById('settingsGoalsCard');
-  if(!card) return;
+  const el = document.getElementById('deptTable');
+  if(!el) return;
+  const note = t => `<div style="padding:20px;color:var(--muted);font-size:13px">${t}</div>`;
+  if(!S.teamsLoaded){ el.innerHTML = note('Loading teams…'); return; }
   if(!S.teams.length){
-    card.style.display = 'none';
+    el.innerHTML = note(_goalsIsAdmin() ? 'No teams yet. Click "+ New team" to create one.' : 'No teams yet.');
     return;
   }
-  card.style.display = '';
-
-  const sel = document.getElementById('goalsTeamSelect');
-  const keep = _goalsTeam || S.currentTeam || S.teams[0].id;
-  sel.innerHTML = S.teams
-    .map(t => `<option value="${escHtml(t.id)}">${escHtml(t.name)}</option>`)
-    .join('');
-  sel.value = S.teams.some(t => t.id === keep) ? keep : S.teams[0].id;
-  _goalsTeam = sel.value;
-
-  const admin = _goalsIsAdmin();
-  document.getElementById('goalsMission').readOnly = !admin;
-  document.getElementById('goalsMissionActions').style.display = admin ? '' : 'none';
-  document.getElementById('goalsAddKpi').style.display = admin ? '' : 'none';
-
-  _loadGoals(_goalsTeam);
-}
-
-async function _loadGoals(teamId){
-  const listEl = document.getElementById('goalsKpiList');
-  listEl.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:8px 0">Loading…</div>';
-  try {
-    const g = await api.get(`/api/teams/${encodeURIComponent(teamId)}/goals`);
-    document.getElementById('goalsMission').value = g.mission || '';
-    _renderKpis(g.kpis || []);
-  } catch(e){
-    listEl.innerHTML = `<div style="font-size:12.5px;color:var(--error);padding:8px 0">${escHtml(e.message||'Could not load goals')}</div>`;
-  }
-}
-
-function _renderKpis(kpis){
-  const el = document.getElementById('goalsKpiList');
-  if(!kpis.length){
-    el.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:8px 0">No KPIs set for this department yet.</div>';
-    return;
-  }
-  const admin = _goalsIsAdmin();
-  el.innerHTML = kpis.map(k => {
-    const cur = k.current ?? '—', tgt = k.target ?? '—';
-    const unit = k.unit ? ` ${escHtml(k.unit)}` : '';
-    const period = k.period ? `<span style="color:var(--muted);font-size:11.5px;margin-left:8px">${escHtml(k.period)}</span>` : '';
-    const del = admin
-      ? `<button class="btn-sm" data-kpi-del="${escHtml(k.id)}" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1">×</button>`
-      : '';
-    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--hairline)">
-      <div><span style="font-size:13px;color:var(--ink)">${escHtml(k.name)}</span>${period}</div>
-      <div style="display:flex;align-items:center;gap:12px">
-        <span style="font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums">${escHtml(String(cur))}/${escHtml(String(tgt))}${unit}</span>
-        ${del}
+  el.innerHTML = S.teams.map(t => {
+    const about = t.description || (t.id === 'shared' ? 'Everyone in the company' : 'Mission, KPIs and people');
+    return `<div class="team-item" data-team="${escHtml(t.id)}">
+      <div class="dept-trow" role="button" tabindex="0" aria-expanded="false">
+        <div class="team-chev">▸</div>
+        <div class="dept-trow-dot" style="background:${teamColor(t.id)}"></div>
+        <div class="dept-trow-name">${escHtml(t.name)}</div>
+        <div class="dept-trow-desc">${escHtml(about)}</div>
       </div>
+      <div class="dept-detail" style="display:none"></div>
     </div>`;
   }).join('');
-
-  el.querySelectorAll('[data-kpi-del]').forEach(b => {
-    b.addEventListener('click', () => _deleteKpi(b.getAttribute('data-kpi-del')));
+  el.querySelectorAll('.team-item').forEach(item => {
+    const row = item.querySelector('.dept-trow');
+    row.addEventListener('click', () => _toggleTeam(item));
+    row.addEventListener('keydown', e => { if(e.key==='Enter') _toggleTeam(item); });
   });
 }
 
-async function _saveMission(){
-  const msg = document.getElementById('goalsMissionMsg');
-  const mission = document.getElementById('goalsMission').value;
-  msg.textContent = 'Saving…';
+// ── One team: mission, KPIs, people ──────────────────────────────────────────
+// Everyone reads; admins also edit. The server enforces this independently.
+function _goalsIsAdmin(){ return S.me?.is_admin !== false; }
+
+function _toggleTeam(item){
+  const row = item.querySelector('.dept-trow'), box = item.querySelector('.dept-detail');
+  const opening = box.style.display === 'none';
+  document.querySelectorAll('#deptTable .team-item').forEach(o => {
+    o.querySelector('.dept-detail').style.display = 'none';
+    o.querySelector('.dept-trow').setAttribute('aria-expanded', 'false');
+  });
+  if(!opening) return;
+  box.style.display = 'flex';
+  row.setAttribute('aria-expanded', 'true');
+  box.textContent = 'Loading…';
+  _loadTeam(item);
+}
+
+async function _loadTeam(item){
+  const id = item.dataset.team, box = item.querySelector('.dept-detail');
   try {
-    await api.put(`/api/teams/${encodeURIComponent(_goalsTeam)}/mission`, {mission});
-    msg.textContent = 'Saved';
-    setTimeout(() => { msg.textContent = ''; }, 2000);
-  } catch(e){
-    msg.textContent = e.message || 'Save failed';
+    const [g, members] = await Promise.all([
+      api.get(`/api/teams/${encodeURIComponent(id)}/goals`),
+      _goalsIsAdmin() ? api.get('/api/members').catch(() => null) : Promise.resolve(null),
+    ]);
+    _renderTeam(item, g, members);
+  } catch(e){ box.textContent = 'Could not load this team. Try again.'; }
+}
+
+function _renderTeam(item, g, members){
+  const id = item.dataset.team, box = item.querySelector('.dept-detail');
+  const admin = _goalsIsAdmin();
+  const url = `/api/teams/${encodeURIComponent(id)}`;
+
+  const mission = admin
+    ? `<textarea class="kpi-in td-mission" rows="2" placeholder="What is this team trying to achieve?">${escHtml(g.mission || '')}</textarea>
+       <div style="margin-top:8px"><button class="btn-sm btn-sync td-save">Save mission</button><span class="td-msg" style="font-size:12px;color:var(--muted);margin-left:8px"></span></div>`
+    : `<div>${escHtml(g.mission || 'Not set')}</div>`;
+
+  // "1,200", "$5", "36%" count as numbers; "about 50" does not, so it gets no bar.
+  const num = v => {
+    const t = String(v ?? '').replace(/[,\s$€£₹]/g, '').replace(/%$/, '');
+    return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null;
+  };
+  const day = iso => new Date(iso).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+  const spark = h => {
+    const pts = (h || []).map(p => ({v: num(p.value), at: p.at})).filter(p => p.v !== null);
+    if(pts.length < 2) return '';
+    const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), span = (hi - lo) || 1;
+    const line = pts.map((p, i) => `${(i * 70 / (pts.length - 1)).toFixed(1)},${(20 - (p.v - lo) / span * 18).toFixed(1)}`).join(' ');
+    const first = pts[0], last = pts[pts.length - 1];
+    return `<svg width="74" height="22" viewBox="-2 0 74 22" role="img" aria-label="Trend"><title>${escHtml(String(first.v))} on ${day(first.at)} to ${escHtml(String(last.v))} on ${day(last.at)}</title><polyline points="${line}" fill="none" stroke="var(--primary)" stroke-width="1.6"/></svg>`;
+  };
+  const kpis = (g.kpis || []).map(k => {
+    const unit = k.unit ? ' ' + escHtml(k.unit) : '';
+    const cur = num(k.current), tgt = num(k.target);
+    const pct = (cur !== null && tgt) ? Math.max(0, Math.min(100, Math.round(cur / tgt * 100))) : null;
+    const bar = pct === null ? '' : `<div class="td-bar${pct >= 100 ? ' done' : ''}"><i style="width:${pct}%"></i></div>`;
+    const meta = [k.period, k.updated_at ? 'updated ' + day(k.updated_at) : ''].filter(Boolean).map(escHtml).join(' · ');
+    const edit = admin ? `<button class="btn-sm td-edit" data-id="${escHtml(k.id)}">Edit</button>
+      <button class="btn-sm td-del" data-id="${escHtml(k.id)}" title="Delete this KPI" style="background:none;border:none;color:var(--muted);font-size:16px;line-height:1">×</button>` : '';
+    // "Weekly signups: 2 / 190 users (1%)", with the bar and the dates underneath.
+    return `<div class="td-kpi"><div style="flex:1;min-width:0">
+        <div><b>${escHtml(k.name)}</b>: ${escHtml(String(k.current || '—'))} / ${escHtml(String(k.target || '—'))}${unit}${pct === null ? '' : ` (${pct}%)`}</div>
+        ${bar}${meta ? `<div class="td-sub" style="margin-top:4px;font-size:11.5px">${meta}</div>` : ''}</div>
+      <div style="display:flex;align-items:center;gap:12px">${spark(k.history)}${edit}</div></div>`;
+  }).join('') || '<div class="td-sub">No KPIs yet.</div>';
+
+  const form = admin ? `<div class="td-form" style="display:none">
+      <div><label>KPI name</label><input class="kpi-in td-name" placeholder="Weekly active users"></div>
+      <div><label>Current</label><input class="kpi-in td-current" placeholder="180"></div>
+      <div><label>Target</label><input class="kpi-in td-target" placeholder="500"></div>
+      <div><label>Unit (optional)</label><input class="kpi-in td-unit" placeholder="users"></div>
+      <div><label>Period (optional)</label><input class="kpi-in td-period" placeholder="Q3"></div>
+      <button class="btn-sm btn-sync td-add">Save KPI</button></div>` : '';
+
+  let people = '';
+  if(members){
+    const names = members.filter(m => m.team_id === id).map(m => escHtml(m.name || m.email || m.user_id));
+    people = `<div><div class="td-h">People</div>${names.length ? names.join(', ')
+      : '<span class="td-sub">No one is assigned. Assign people from the Members page.</span>'}</div>`;
   }
-}
 
-async function _addKpi(){
-  const name = prompt('KPI name (e.g. "Weekly active users")');
-  if(!name || !name.trim()) return;
-  const target = prompt('Target value (e.g. "500")') || '';
-  const current = prompt('Current value (e.g. "180")') || '';
-  const unit = prompt('Unit (optional, e.g. "users")') || '';
-  const period = prompt('Period (optional, e.g. "Q3")') || '';
-  try {
-    await api.post(`/api/teams/${encodeURIComponent(_goalsTeam)}/kpis`,
-                   {name: name.trim(), target, current, unit, period});
-    await _loadGoals(_goalsTeam);
-  } catch(e){ toast(e.message || 'Could not add KPI', 'err'); }
-}
+  box.innerHTML = `<div><div class="td-h">Mission <span class="td-sub">what this team is working toward</span></div>${mission}</div>
+    <div><div class="td-h">KPIs <span class="td-sub">numbers this team tracks</span>${admin ? '<button class="btn-sm btn-sync td-new">+ Add KPI</button>' : ''}</div>${form}${kpis}</div>
+    ${people}`;
 
-async function _deleteKpi(kpiId){
-  if(!confirm('Delete this KPI?')) return;
-  try {
-    await api._delete(`/api/teams/${encodeURIComponent(_goalsTeam)}/kpis/${encodeURIComponent(kpiId)}`);
-    await _loadGoals(_goalsTeam);
-  } catch(e){ toast(e.message || 'Could not delete KPI', 'err'); }
-}
-
-// ── Credits / Usage UI ───────────────────────────────────────────────────────
-async function _loadUsageCredits(){
-  // Show loading state immediately so dashes don't persist
-  _setText('creditsUsedLabel', 'Loading...');
-  _setText('statTokens', '…');
-  _setText('statCost', '…');
-  _setText('statIntCalls', '…');
-  try {
-    const now = new Date();
-    const period = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    // 8-second timeout — avoid hanging forever on slow DB
-    const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 8000);
-    const resp = await fetch(`/api/usage?period=${period}`, {
-      headers: api._headers({'Content-Type': undefined}),
-      signal: ctrl.signal,
-    });
-    clearTimeout(tid);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const r = await resp.json();
-    const used = r.credits_used ?? 0;
-    const allowance = r.credits_allowance ?? 500;
-    const pct = allowance > 0 ? Math.min(100, Math.round(used/allowance*100)) : 0;
-    const bar = document.getElementById('creditsBar');
-    const caption = document.getElementById('creditsCaption');
-    if(bar){
-      bar.style.width = pct + '%';
-      if(pct >= 90) bar.style.background = 'var(--error)';
-      else if(pct >= 70) bar.style.background = '#f59e0b';
-      else bar.style.background = 'var(--primary)';
-    }
-    _setText('creditsUsedLabel', `${used.toLocaleString()} credits used`);
-    _setText('creditsPlanLabel', `${allowance.toLocaleString()} / mo (${r.plan || 'free'} plan)`);
-    _setText('creditsMonthLabel', period);
-    if(caption) caption.textContent = `${pct}% of monthly allowance · ${(allowance - used).toLocaleString()} remaining`;
-    _setText('statTokens', (r.tokens ?? 0).toLocaleString());
-    _setText('statCost', `$${(r.cost_usd ?? 0).toFixed(4)}`);
-    _setText('statIntCalls', (r.integrations?.api_calls ?? 0).toLocaleString());
-  } catch(e){
-    console.warn('[usage] load failed:', e?.message);
-    _setText('creditsUsedLabel', '0 credits used');
-    _setText('creditsPlanLabel', '— / mo');
-    _setText('statTokens', '0');
-    _setText('statCost', '$0.0000');
-    _setText('statIntCalls', '0');
-    const caption = document.getElementById('creditsCaption');
-    if(caption) caption.textContent = 'Usage data unavailable';
-  }
-}
-
-function _setText(id, val){
-  const el = document.getElementById(id);
-  if(el) el.textContent = val;
+  const q = sel => box.querySelector(sel);
+  const reload = () => _loadTeam(item);
+  q('.td-save')?.addEventListener('click', async () => {
+    const msg = q('.td-msg'); msg.textContent = 'Saving…';
+    try { await api.put(`${url}/mission`, {mission: q('.td-mission').value}); msg.textContent = 'Saved'; }
+    catch(e){ msg.textContent = 'Could not save. Try again.'; }
+  });
+  // One form serves both "+ Add KPI" and "Edit": editing fills it in and keeps the id.
+  const fields = {name: '.td-name', current: '.td-current', target: '.td-target', unit: '.td-unit', period: '.td-period'};
+  const openForm = kpi => {
+    const f = q('.td-form'), save = q('.td-add');
+    Object.entries(fields).forEach(([key, sel]) => { q(sel).value = kpi ? (kpi[key] || '') : ''; });
+    if(kpi) f.dataset.id = kpi.id; else delete f.dataset.id;
+    save.textContent = kpi ? 'Save changes' : 'Save KPI';
+    f.style.display = 'grid';
+    q('.td-name').focus();
+  };
+  q('.td-new')?.addEventListener('click', () => {
+    const f = q('.td-form');
+    if(f.style.display === 'grid' && !f.dataset.id) f.style.display = 'none'; else openForm(null);
+  });
+  box.querySelectorAll('.td-edit').forEach(b => b.addEventListener('click', () => {
+    const kpi = (g.kpis || []).find(k => k.id === b.dataset.id);
+    if(kpi) openForm(kpi);
+  }));
+  q('.td-add')?.addEventListener('click', async e => {
+    const val = c => q(c).value.trim(), btn = e.currentTarget, id = q('.td-form').dataset.id;
+    if(!val('.td-name')){ toast('Give the KPI a name', 'err'); return; }
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await api.post(`${url}/kpis`, {...(id ? {id} : {}), name: val('.td-name'), current: val('.td-current'),
+        target: val('.td-target'), unit: val('.td-unit'), period: val('.td-period')});
+      reload();
+    } catch(err){ toast(err.message || 'Could not save the KPI', 'err'); btn.disabled = false; btn.textContent = label; }
+  });
+  box.querySelectorAll('.td-del').forEach(b => b.addEventListener('click', async () => {
+    if(!confirm('Delete this KPI?')) return;
+    try { await api._delete(`${url}/kpis/${encodeURIComponent(b.dataset.id)}`); reload(); }
+    catch(err){ toast(err.message || 'Could not delete the KPI', 'err'); }
+  }));
 }
 
 document.getElementById('settingsAddDept').addEventListener('click',()=>openModal());
-
-// Goals & KPIs controls
-document.getElementById('goalsTeamSelect').addEventListener('change', e => {
-  _goalsTeam = e.target.value;
-  _loadGoals(_goalsTeam);
-});
-document.getElementById('goalsSaveMission').addEventListener('click', _saveMission);
-document.getElementById('goalsAddKpi').addEventListener('click', _addKpi);
 
 // ── modal ─────────────────────────────────────────────────────────────────────
 function openModal(){
   ['deptIdInput','deptNameInput','deptDescInput','deptMissionInput','deptKpiName','deptKpiCurrent','deptKpiTarget','deptKpiUnit'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('deptModal').classList.add('show');
-  setTimeout(()=>document.getElementById('deptIdInput').focus(),50);
+  setTimeout(()=>document.getElementById('deptNameInput').focus(),50);
 }
 function closeModal(){ document.getElementById('deptModal').classList.remove('show'); }
 
@@ -2579,23 +2504,28 @@ document.getElementById('deptModal').addEventListener('click',e=>{ if(e.target.i
 
 document.getElementById('quickChips').addEventListener('click',e=>{
   const chip=e.target.closest('.chip'); if(!chip) return;
-  document.getElementById('deptIdInput').value=chip.dataset.id;
   document.getElementById('deptNameInput').value=chip.dataset.name;
   document.getElementById('deptNameInput').focus();
 });
 
-document.getElementById('deptNameInput').addEventListener('input',e=>{
-  if(!document.getElementById('deptIdInput').value)
-    document.getElementById('deptIdInput').value=e.target.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-});
+// "Legal Ops" -> "legal-ops". The server accepts 1-64 of a-z, 0-9, _ and -, so a name
+// in any other script falls back to a generated id. A taken id gets a number.
+function _teamIdFromName(name){
+  let base = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,56);
+  if(!base) base = 'team-' + Math.random().toString(36).slice(2,8);
+  const taken = new Set((S.teams||[]).map(t=>t.id));
+  let id = base, n = 2;
+  while(taken.has(id)) id = `${base}-${n++}`;
+  return id;
+}
 
 document.getElementById('modalCreate').addEventListener('click', async()=>{
-  const id=document.getElementById('deptIdInput').value.trim();
   const name=document.getElementById('deptNameInput').value.trim();
+  const id=name ? _teamIdFromName(name) : '';
   const desc=document.getElementById('deptDescInput').value.trim();
   const mission=document.getElementById('deptMissionInput').value.trim();
   const kpiName=document.getElementById('deptKpiName').value.trim();
-  if(!id||!name){ toast('Team ID and Name are required','err'); return; }
+  if(!name){ toast('Give the team a name','err'); return; }
   try{
     await api.post('/api/teams',{team_id:id,name,description:desc});
 
@@ -2712,7 +2642,7 @@ async function loadMembersTable(){
                   ${m.status==='active'?'Disable':'Enable'}
                 </button>
                 <button class="btn-sm" title="Remove member"
-                  onclick="removeMember('${escHtml(m.user_id)}','${escHtml(m.email||m.user_id)}')"
+                  onclick="removeMember('${escHtml(m.user_id)}')"
                   style="font-size:11px;padding:4px 10px;color:var(--error)">
                   Remove
                 </button>
@@ -2720,7 +2650,8 @@ async function loadMembersTable(){
             return `
             <tr style="border-bottom:1px solid var(--hairline-soft)">
               <td style="padding:10px 20px">
-                <div style="font-weight:500;color:var(--ink)">${escHtml(m.email||m.user_id)}</div>
+                <div style="font-weight:500;color:var(--ink)">${escHtml(m.name||m.email||m.user_id)}</div>
+                ${m.name&&m.email?`<div style="font-size:11px;color:var(--muted)">${escHtml(m.email)}</div>`:''}
                 ${isSelf?'<div style="font-size:11px;color:var(--primary)">You</div>':''}
               </td>
               <td style="padding:10px 16px">
@@ -2773,30 +2704,40 @@ async function updateMember(userId, patch){
   }
 }
 
-async function removeMember(userId, email){
-  if(!confirm(`Remove ${email} from this workspace? This cannot be undone.`)) return;
+async function removeMember(userId){
+  if(!confirm('Remove this member from the workspace? This cannot be undone.')) return;
   try {
     const r = await fetch(`/api/members/${encodeURIComponent(userId)}`, {
       method: 'DELETE', headers: api._headers({'Content-Type':undefined})
     });
     if(!r.ok) throw new Error(await r.text());
-    toast(`${email} removed`, 'ok');
+    toast('Member removed', 'ok');
     loadMembersTable();
   } catch(e){
     toast('Error: ' + (e.message||'Remove failed'), 'err');
   }
 }
 
-async function sendInvite(){
+async function sendInvite(send = true){
   const email  = document.getElementById('inviteEmail').value.trim();
   const role   = document.getElementById('inviteRole').value;
   const teamId = document.getElementById('inviteTeam').value;
   const err    = document.getElementById('inviteErr');
   const res    = document.getElementById('inviteResult');
+  const btn    = document.getElementById('inviteSendBtn');
   err.textContent = ''; res.style.display = 'none';
-  if(!email){ err.textContent = 'Email required'; return; }
+  if(!email){ err.textContent = 'Enter an email address'; return; }
+  btn.disabled = true; btn.textContent = send ? 'Sending…' : 'Creating…';
   try {
-    const data = await api.post('/api/members/invite', { email, role, team_id: teamId||null });
+    const data = await api.post('/api/members/invite', { email, role, team_id: teamId||null, send });
+    const says = {
+      sent:          [`Invitation sent to ${email}`, 'They will get an email with a link. You can also share the link below. It expires in 7 days.'],
+      existing_user: ['Invite created', `${email} already has an account, so no email was sent. Share this link with them. It expires in 7 days.`],
+      failed:        ['Invite created, but the email could not be sent', 'Share this link with them yourself. It expires in 7 days.'],
+      not_requested: ['Invite link created', 'Share this link with them. It expires in 7 days.'],
+    }[data.delivery] || ['Invite link created', 'Share this link with them.'];
+    document.getElementById('inviteResultTitle').textContent = says[0];
+    document.getElementById('inviteResultNote').textContent  = says[1];
     // Rewrite the base URL to the current origin (backend may return localhost in dev)
     let inviteUrl = data.invite_url || '';
     try {
@@ -2807,9 +2748,11 @@ async function sendInvite(){
     res.style.display = '';
     document.getElementById('inviteEmail').value = '';
     loadPendingInvites();
-    toast(`Invite link generated for ${email}`, 'ok');
+    toast(says[0], data.delivery === 'failed' ? 'err' : 'ok');
   } catch(e){
-    err.textContent = e.message || 'Failed to generate invite';
+    err.textContent = _friendlyError(e, 'Could not create the invite');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Send invite';
   }
 }
 
@@ -2881,13 +2824,18 @@ function startAutoSync(){
 
 async function loadApp(){
   try{
+    if(await _redeemInvite()) return;     // joining a workspace reloads the page
     [S.teams, S.status, S.me] = await Promise.all([
       api.get('/api/teams'),
       api.get('/api/status'),
       api.get('/api/me'),
     ]);
+    S.teamsLoaded = true;
     // Apply role-based UI: show/hide admin-only elements
     applyRoleUI();
+    // A page opened while this was still loading has to be drawn again.
+    if(document.getElementById('tab-settings')?.classList.contains('active')) renderSettings();
+    if(document.getElementById('tab-members')?.classList.contains('active')) { _populateInviteTeamSelect(); loadMembersTable(); }
 
     renderDeptSelect();
     renderConnections();
@@ -2904,97 +2852,50 @@ async function loadApp(){
   } catch(e){ toast('Could not connect to API — is the server running?','err'); }
 }
 
-// ── invite accept flow ────────────────────────────────────────────────────────
-let _inviteToken = null;
-let _inviteData  = null;
+// ── invite links ──────────────────────────────────────────────────────────────
+// /app?invite=TOKEN: remember the token, say what the person is joining and which
+// email to use, then let the normal sign-in / sign-up screen do the rest. Once they
+// are signed in, loadApp() redeems the token (see _redeemInvite).
+const _INVITE_KEY = 'thread_invite';
 
 async function checkInviteToken(){
-  const params = new URLSearchParams(window.location.search);
-  const token  = params.get('invite');
+  const token = new URLSearchParams(window.location.search).get('invite');
+  if(!token) return;
+  sessionStorage.setItem(_INVITE_KEY, token);
+  window.history.replaceState({}, '', window.location.pathname);   // keep the token out of the address bar
+  const banner = document.getElementById('inviteBanner');
+  try {
+    const r = await fetch(`/api/invite/${encodeURIComponent(token)}`);
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || d.detail || 'This invite link is not valid');
+    banner.innerHTML = `You've been invited to join <b>${escHtml(d.account_name || 'a workspace')}</b>. Create an account or sign in with <b>${escHtml(d.email)}</b> to accept.`;
+    const em = document.getElementById('authEmail'); if(em) em.value = d.email;
+  } catch(e){
+    sessionStorage.removeItem(_INVITE_KEY);
+    banner.innerHTML = `<span style="color:var(--error)">${escHtml(e.message)}</span>`;
+  }
+  banner.style.display = 'block';
+}
+
+// Join the workspace the saved invite is for. True when the page is being reloaded
+// into that workspace.
+async function _redeemInvite(){
+  const token = sessionStorage.getItem(_INVITE_KEY);
   if(!token) return false;
-
-  _inviteToken = token;
-  // Show invite card, hide normal auth card
-  document.getElementById('inviteCard').style.display = '';
-  document.getElementById('authCard').style.display   = 'none';
-
+  sessionStorage.removeItem(_INVITE_KEY);
   try {
-    const data = await fetch(`/api/invite/${encodeURIComponent(token)}`).then(r=>{
-      if(!r.ok) return r.json().then(b=>{ throw new Error(b.error||b.detail||'Invalid invite'); });
-      return r.json();
-    });
-    _inviteData = data;
-    document.getElementById('inviteHeadSub').textContent =
-      `You've been invited to join ${escHtml(data.account_name||'a workspace')} as ${escHtml(data.role)}.`;
-    document.getElementById('inviteAcceptEmail').value = data.email;
-    document.getElementById('inviteLoadingMsg').style.display  = 'none';
-    document.getElementById('inviteAcceptForm').style.display  = 'flex';
-    document.getElementById('inviteAcceptForm').style.flexDirection = 'column';
-    document.getElementById('inviteAcceptForm').style.gap = '0';
-  } catch(e){
-    document.getElementById('inviteLoadingMsg').style.display = 'none';
-    document.getElementById('inviteErrMsg').style.display     = '';
-    document.getElementById('inviteErrText').textContent      = e.message || 'This invite link is invalid or has expired.';
-  }
-  return true;
-}
-
-async function acceptInvite(){
-  const password = document.getElementById('inviteAcceptPassword').value;
-  const confirm  = document.getElementById('inviteAcceptConfirm').value;
-  const err      = document.getElementById('inviteAcceptErr');
-  const btn      = document.getElementById('inviteAcceptBtn');
-  err.textContent = '';
-
-  if(password.length < 8){ err.textContent = 'Password must be at least 8 characters'; return; }
-  if(password !== confirm){ err.textContent = 'Passwords do not match'; return; }
-
-  btn.disabled = true; btn.textContent = 'Joining…';
-  try {
-    const res = await fetch(`/api/invite/${encodeURIComponent(_inviteToken)}/accept`, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ password }),
-    });
-    if(!res.ok){
-      const b = await res.json().catch(()=>({detail:'Failed to accept invite'}));
-      throw new Error(b.error || b.detail || 'Failed to accept invite');
+    const r = await api.post(`/api/invite/${encodeURIComponent(token)}/join`, {});
+    if(r.joined){
+      toast("You've joined the workspace", 'ok');
+      setTimeout(() => location.replace('/app'), 700);
+      return true;
     }
-    const data = await res.json();
-
-    // Clean URL (remove ?invite=...)
-    window.history.replaceState({}, '', window.location.pathname);
-
-    // If Supabase configured, sign in immediately
-    if(_supabase){
-      const signIn = await _supabase.auth.signInWithPassword({
-        email: _inviteData.email, password
-      });
-      if(signIn.data?.session){
-        _authToken = signIn.data.session.access_token;
-        showApp(signIn.data.user);
-        await loadApp();
-        return;
-      }
-    }
-    // No Supabase or sign-in failed — redirect to sign-in with success message
-    document.getElementById('inviteCard').style.display = 'none';
-    document.getElementById('authCard').style.display   = '';
-    setAuthTab('signin');
-    document.getElementById('authEmail').value = _inviteData.email;
-    document.getElementById('authErr').style.color = 'var(--success)';
-    document.getElementById('authErr').textContent = 'Account created! Sign in to continue.';
-  } catch(e){
-    err.textContent = e.message || 'Failed to join workspace';
-  } finally {
-    btn.disabled = false; btn.textContent = 'Join workspace';
-  }
+  } catch(e){ toast(_friendlyError(e, 'Could not accept the invite'), 'err'); }
+  return false;
 }
-
 async function init(){
   // 1. Check for invite token first
-  const isInvite = await checkInviteToken();
-  if(isInvite) return;
+  await checkInviteToken();
 
   // 2. Normal auth init
   const hasSession = await initAuth();

@@ -6,6 +6,7 @@ import datetime
 import json
 import re
 import sys
+import time
 import uuid
 import threading
 
@@ -103,6 +104,11 @@ def connect():
             # socket is actually usable before returning the connection.
             cur = raw.cursor()
             cur.execute("SET statement_timeout = 0")
+            # A session that dies or stalls while holding a lock must not freeze
+            # everyone behind it: waiting longer than this is an error, not a hang,
+            # and a transaction left open and idle is closed by the server.
+            cur.execute("SET lock_timeout = '30s'")
+            cur.execute("SET idle_in_transaction_session_timeout = '15min'")
             raw.commit()
             cur.close()
             return _PooledConn(raw, pool)
@@ -118,6 +124,7 @@ def connect():
 
 # Guard so migrate() runs once per process, not once per request
 _migrated = False
+_migrate_blocked_until = 0.0     # set when an update had to give up because of a lock
 
 
 def _schema_version() -> str:
@@ -149,11 +156,24 @@ def migrate(conn):
     global _migrated
     if _migrated:
         return
+    global _migrate_blocked_until
+    if time.time() < _migrate_blocked_until:
+        return
     version = _schema_version()
     if _schema_is_current(conn, version):
         _migrated = True
         return
-    _apply_schema(conn)
+    try:
+        _apply_schema(conn)
+    except Exception as exc:
+        conn.rollback()
+        if type(exc).__name__ != "LockNotAvailable":
+            raise
+        # Another session holds a lock this update needs. Carry on with the schema
+        # as it is, and try again shortly, rather than make every request wait.
+        _migrate_blocked_until = time.time() + 60
+        print("[migrate] skipped: the database is busy; will retry in a minute", file=sys.stderr)
+        return
     cur = conn.cursor()
     cur.execute("INSERT INTO schema_meta (version) VALUES (%s) ON CONFLICT DO NOTHING", (version,))
     conn.commit()
@@ -207,6 +227,21 @@ def _apply_schema(conn):
     cur.execute("""
         CREATE INDEX IF NOT EXISTS team_kpis_team
             ON team_kpis(workspace_id, team_id);
+    """)
+
+    # Every value a KPI has had, so the screen can show whether it is moving.
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS kpi_history (
+            id            BIGSERIAL PRIMARY KEY,
+            workspace_id  TEXT NOT NULL,
+            kpi_id        TEXT NOT NULL,
+            value         TEXT NOT NULL,
+            recorded_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+    """)
+    cur.execute("""
+        CREATE INDEX IF NOT EXISTS kpi_history_kpi
+            ON kpi_history(workspace_id, kpi_id, recorded_at);
     """)
 
     # Episodes
@@ -536,10 +571,13 @@ def _apply_schema(conn):
     cur.execute("""
         INSERT INTO plans (id, name, monthly_credits, max_seats, max_connectors, max_backfill, price_usd_month)
         VALUES
-            ('plan_free',     'free',     500,   1,  0,    500,  0.00),
+            ('plan_free',     'free',     500,   5,  0,    500,  0.00),
             ('plan_team',     'team',     5000,  20, 5,    10000, 49.00),
             ('plan_business', 'business', 50000, 100, 20,  100000, 299.00)
-        ON CONFLICT (id) DO NOTHING;
+        ON CONFLICT (id) DO UPDATE SET
+            monthly_credits = EXCLUDED.monthly_credits, max_seats = EXCLUDED.max_seats,
+            max_connectors = EXCLUDED.max_connectors, max_backfill = EXCLUDED.max_backfill,
+            price_usd_month = EXCLUDED.price_usd_month;
     """)
 
     # subscriptions — one active row per account
@@ -623,7 +661,7 @@ def _apply_schema(conn):
         print(f"[migrate] episodes.source default: {_e}", file=sys.stderr)
 
     # Row-Level Security — defense in depth, workspace isolation
-    for table in ("episodes", "facts", "fact_edges", "ledger", "teams", "team_kpis"):
+    for table in ("episodes", "facts", "fact_edges", "ledger", "teams", "team_kpis", "kpi_history"):
         cur.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;")
         cur.execute(f"DROP POLICY IF EXISTS ws_isolation ON {table};")
         cur.execute(f"""
@@ -1414,6 +1452,22 @@ def get_team_goals(conn, ws: str, team_id: str) -> dict:
         (ws, team_id),
     )
     kpis = [dict(r) for r in cur.fetchall()]
+    # The last 30 values of each KPI, oldest first, for the trend line.
+    for k in kpis:
+        k["history"] = []
+    if kpis:
+        cur.execute(
+            """SELECT kpi_id, value, recorded_at FROM kpi_history
+                WHERE workspace_id=%s AND kpi_id = ANY(%s)
+                ORDER BY recorded_at, id""",
+            (ws, [k["id"] for k in kpis]),
+        )
+        by_id = {k["id"]: k for k in kpis}
+        for r in cur.fetchall():
+            by_id[r["kpi_id"]]["history"].append(
+                {"value": r["value"], "at": r["recorded_at"].isoformat()})
+        for k in kpis:
+            k["history"] = k["history"][-30:]
     cur.close()
     return {"mission": mission, "kpis": kpis}
 
@@ -1435,6 +1489,7 @@ def upsert_team_kpi(conn, ws: str, team_id: str, kpi: dict) -> str:
     _set_ws(conn, ws)
     kpi_id = kpi.get("id") or str(uuid.uuid4())
     cur = conn.cursor()
+    # An id that already exists may only be updated from its own workspace and team.
     cur.execute(
         """INSERT INTO team_kpis (id, workspace_id, team_id, name, target,
                                   current, unit, period)
@@ -1442,13 +1497,52 @@ def upsert_team_kpi(conn, ws: str, team_id: str, kpi: dict) -> str:
            ON CONFLICT (id) DO UPDATE SET
                name=EXCLUDED.name, target=EXCLUDED.target,
                current=EXCLUDED.current, unit=EXCLUDED.unit,
-               period=EXCLUDED.period, updated_at=now()""",
+               period=EXCLUDED.period, updated_at=now()
+           WHERE team_kpis.workspace_id = EXCLUDED.workspace_id
+             AND team_kpis.team_id = EXCLUDED.team_id""",
         (kpi_id, ws, team_id, kpi.get("name", ""), kpi.get("target"),
          kpi.get("current"), kpi.get("unit", ""), kpi.get("period", "")),
     )
+    _record_kpi_value(cur, ws, kpi_id, kpi.get("current"))
     conn.commit()
     cur.close()
     return kpi_id
+
+
+def _record_kpi_value(cur, ws: str, kpi_id: str, value) -> None:
+    """Append `value` to the KPI's history unless it is blank or unchanged."""
+    value = (value or "").strip() if isinstance(value, str) else value
+    if not value:
+        return
+    cur.execute(
+        """SELECT value FROM kpi_history WHERE workspace_id=%s AND kpi_id=%s
+            ORDER BY recorded_at DESC, id DESC LIMIT 1""",
+        (ws, kpi_id),
+    )
+    last = cur.fetchone()
+    if last and last["value"] == value:
+        return
+    cur.execute(
+        "INSERT INTO kpi_history (workspace_id, kpi_id, value) VALUES (%s,%s,%s)",
+        (ws, kpi_id, value),
+    )
+
+
+def update_team_kpi_current(conn, ws: str, team_id: str, kpi_id: str, current: str) -> bool:
+    """Set a KPI's current value and remember it. False if the KPI is not in this team."""
+    _set_ws(conn, ws)
+    cur = conn.cursor()
+    cur.execute(
+        """UPDATE team_kpis SET current=%s, updated_at=now()
+            WHERE workspace_id=%s AND team_id=%s AND id=%s""",
+        (current, ws, team_id, kpi_id),
+    )
+    found = cur.rowcount > 0
+    if found:
+        _record_kpi_value(cur, ws, kpi_id, current)
+    conn.commit()
+    cur.close()
+    return found
 
 
 def delete_team_kpi(conn, ws: str, team_id: str, kpi_id: str) -> bool:
@@ -1460,6 +1554,8 @@ def delete_team_kpi(conn, ws: str, team_id: str, kpi_id: str) -> bool:
         (ws, team_id, kpi_id),
     )
     deleted = cur.rowcount > 0
+    if deleted:
+        cur.execute("DELETE FROM kpi_history WHERE workspace_id=%s AND kpi_id=%s", (ws, kpi_id))
     conn.commit()
     cur.close()
     return deleted
@@ -1480,14 +1576,15 @@ def log(conn, ws, user, query, surface, fact_ids, context_sent, team_id=None):
 def read_ledger(conn, ws, limit, team_id=None, offset=0):
     _set_ws(conn, ws)
     cur = conn.cursor()
+    # Rows from accuracy tests (surface 'eval') are kept but are not user activity.
     if team_id:
         cur.execute("""
-            SELECT * FROM ledger WHERE workspace_id=%s AND team_id=%s
+            SELECT * FROM ledger WHERE workspace_id=%s AND team_id=%s AND surface <> 'eval'
             ORDER BY id DESC LIMIT %s OFFSET %s
         """, (ws, team_id, limit, offset))
     else:
         cur.execute("""
-            SELECT * FROM ledger WHERE workspace_id=%s
+            SELECT * FROM ledger WHERE workspace_id=%s AND surface <> 'eval'
             ORDER BY id DESC LIMIT %s OFFSET %s
         """, (ws, limit, offset))
     rows = cur.fetchall()
@@ -1558,7 +1655,7 @@ def membership_role_for_user(user_id: str) -> "str | None":
 def get_plan_for_account(account_id: str) -> dict:
     """Return the plan row for the account's active subscription, or the free plan."""
     if not account_id:
-        return {"name": "free", "monthly_credits": 500, "max_seats": 1,
+        return {"name": "free", "monthly_credits": 500, "max_seats": 5,
                 "max_connectors": 0, "max_backfill": 500}
     try:
         conn = connect()
@@ -1576,12 +1673,12 @@ def get_plan_for_account(account_id: str) -> dict:
             cur.close()
             if row:
                 return dict(row)
-            return {"name": "free", "monthly_credits": 500, "max_seats": 1,
+            return {"name": "free", "monthly_credits": 500, "max_seats": 5,
                     "max_connectors": 0, "max_backfill": 500}
         finally:
             conn.close()
     except Exception:
-        return {"name": "free", "monthly_credits": 500, "max_seats": 1,
+        return {"name": "free", "monthly_credits": 500, "max_seats": 5,
                 "max_connectors": 0, "max_backfill": 500}
 
 

@@ -38,7 +38,7 @@ class Brain:
         """Return plan dict for this account; free defaults if no postgres / no account."""
         from brain.core.db import BACKEND
         if BACKEND != "postgres" or not self.account_id:
-            return {"name": "free", "monthly_credits": 500, "max_seats": 1,
+            return {"name": "free", "monthly_credits": 500, "max_seats": 5,
                     "max_connectors": 0, "max_backfill": 500}
         from brain.core.db_pg import get_plan_for_account
         return get_plan_for_account(self.account_id)
