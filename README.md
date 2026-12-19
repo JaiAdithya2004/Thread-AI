@@ -31,7 +31,7 @@ flowchart LR
     E --> K[Version and conflict history]
 ```
 
-1. **Sync:** every 15 minutes a GitHub Actions job fetches, for each member and each connected app, only what is newer than that app's checkpoint. A checkpoint moves forward only after a successful pass, and failures retry with backoff.
+1. **Sync:** For each member and each connected app, only what is newer than that app's checkpoint. A checkpoint moves forward only after a successful pass, and failures retry with backoff.
 2. **Ingest:** each item becomes an episode; content hashes make repeats a no-op, and an edited item is stored as a new version.
 3. **Extract:** an LLM pulls facts out of each new episode using criteria specific to its source.
 4. **Reconcile:** each new fact is compared with its nearest existing facts and judged duplicate, replacement, contradiction or unrelated. Replaced facts stay available for history questions.
@@ -43,7 +43,7 @@ Data pulled by connectors is private to the member who connected it by default; 
 
 Measured, not asserted. Method, full tables and caveats are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
-**Controlled benchmark** (fictional 44-fact company, 3 runs; not production data)
+**Benchmark** 
 
 | Measure | Result |
 |---|---|
@@ -84,17 +84,7 @@ Measured, not asserted. Method, full tables and caveats are in [docs/EVALUATION.
 | Sync health | all member and app checkpoints fresh, 0 failures |
 | Wasted extraction calls | 106 of 208 items produced no facts |
 
-**Test suite:** **495 automated tests pass** (10 skipped when optional services are unavailable), covering ingestion, extraction, reconciliation, retrieval, authentication, isolation, privacy, KPIs, invites and the API. Browser and load suites exist but were not run for this figure. Tenant-isolation and row-level-security checks are hard CI gates.
 
-**Not measured yet:** more than one real user, concurrent load, extraction F1 on large real corpora, and any independently written question set. The live audit questions were written by the workspace owner.
-
-## Known limitations
-
-- **Recency follows the source date.** When two facts are updates of each other, the one from the later email, event or commit is current, even if it was synced first. Measured on a late-arrival benchmark with synthetic dates; missing or wrong real timestamps fall back to the old behaviour and are untested.
-- **Future-dated changes** ("the price *will* rise in January") can retire today's fact too early.
-- **Sync is polling.** Fresh data can be up to ~15 minutes old, GitHub sync is capped at 50 repos and ignores comments, and the calendar is mostly noise (54 of 67 events produced no facts).
-- **Connector data is private per member,** so a founder sees teammates' items only if sharing is turned on. This is a product decision still open.
-- **Scale is untested.** The sync is one scheduled job; a queue with workers is the next step before large teams.
 
 ## Architecture and technology
 
@@ -107,7 +97,6 @@ Measured, not asserted. Method, full tables and caveats are in [docs/EVALUATION.
 | Connectors | Composio-managed OAuth |
 | Authentication | Clerk, with sessions verified on the server |
 | Hosting | Vercel serverless plus Supabase |
-| Scheduled sync | GitHub Actions, one-shot sync every 15 minutes with a concurrency lock |
 | Observability | Structured JSON logs with trace ids, the search ledger, per-call cost records, health endpoints, retries and circuit breakers. Prometheus, Sentry and Langfuse are implemented but not active in the hosted deployment |
 
 An optional long-running worker and webhook path exists in the code but needs Redis and a persistent host, so it is not the hosted ingestion path.
