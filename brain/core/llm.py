@@ -274,7 +274,28 @@ def _extract_usage(resp, model: str, task: str):
 _llm_breaker = get_breaker("llm", failure_threshold=5, recovery_timeout=30.0)
 
 
-@retry(max_attempts=3, base_delay=1.0, max_delay=8.0, jitter=0.4)
+_PERMANENT_STATUS = {400, 401, 402, 403, 404}
+_PERMANENT_TEXT = ("requires more credits", "insufficient credit", "insufficient_quota",
+                   "invalid api key", "api key not valid", "missing authentication")
+
+
+def _is_permanent_llm_error(exc: Exception) -> bool:
+    """True for failures a retry cannot fix: a bad key, no credit, an unknown model.
+
+    Retrying these only made a request take ~25 s before it failed anyway. Rate
+    limits (429), timeouts and 5xx are not listed, because those do clear up.
+    OpenRouter reports "no credit" as a generic APIError with the 402 only inside
+    the message, so the text is checked as well as the status code."""
+    if getattr(exc, "status_code", None) in _PERMANENT_STATUS:
+        return True
+    text = str(exc).lower()
+    if '"code":402' in text.replace(" ", ""):
+        return True
+    return any(s in text for s in _PERMANENT_TEXT)
+
+
+@retry(max_attempts=3, base_delay=1.0, max_delay=8.0, jitter=0.4,
+       give_up=_is_permanent_llm_error)
 def _call_llm(**kwargs):
     """Single litellm call with retry wrapping.  Circuit breaker is applied by callers."""
     return _completion(**kwargs)

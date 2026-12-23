@@ -85,6 +85,28 @@ class _PooledConn:
             setattr(object.__getattribute__(self, "_conn"), name, value)
 
 
+def _getconn_waiting(pool, wait_s: float = None):
+    """pool.getconn(), but wait briefly for a free slot instead of failing at once.
+
+    ThreadedConnectionPool raises "connection pool exhausted" the instant all
+    slots are taken. On Vercel the pool has 3 slots and a background sync can hold
+    them for a while, which turned every other request into a 500. Requests that
+    only need a connection for milliseconds can simply wait their turn."""
+    import os
+    import time
+    import psycopg2.pool
+    if wait_s is None:
+        wait_s = float(os.getenv("BRAIN_PG_POOL_WAIT", "8"))
+    deadline = time.monotonic() + wait_s
+    while True:
+        try:
+            return pool.getconn()
+        except psycopg2.pool.PoolError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.1)
+
+
 def connect():
     """Get a connection from the pool. conn.close() returns it to the pool.
 
@@ -95,7 +117,7 @@ def connect():
     pool = _get_pool()
     last_err = None
     for _ in range(3):
-        raw = pool.getconn()
+        raw = _getconn_waiting(pool)
         try:
             if raw.closed:
                 raise psycopg2.InterfaceError("connection already closed")

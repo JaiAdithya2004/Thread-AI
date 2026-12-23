@@ -21,7 +21,7 @@ import sys
 import time
 import threading
 import functools
-from typing import Callable, Tuple, Type
+from typing import Callable, Optional, Tuple, Type
 
 
 class CircuitOpen(Exception):
@@ -105,6 +105,7 @@ def retry(
     jitter: float = 0.3,
     retryable: Tuple[Type[Exception], ...] = (Exception,),
     reraise_on: Tuple[Type[Exception], ...] = (),
+    give_up: Optional[Callable[[Exception], bool]] = None,
 ):
     """
     Decorator: retry with exponential backoff + full jitter.
@@ -115,6 +116,8 @@ def retry(
     jitter:       fraction of delay to randomise (0 = no jitter, 1 = full jitter)
     retryable:    exception types to retry on (default: all)
     reraise_on:   exception types to NEVER retry — always reraise immediately
+    give_up:      predicate; when it returns True for a failure, raise at once.
+                  For errors a retry cannot fix, such as a bad key or no credit.
     """
     def decorator(fn: Callable) -> Callable:
         @functools.wraps(fn)
@@ -127,6 +130,8 @@ def retry(
                     raise
                 except retryable as e:
                     last_exc = e
+                    if give_up is not None and give_up(e):
+                        raise
                     if attempt == max_attempts:
                         break
                     delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
